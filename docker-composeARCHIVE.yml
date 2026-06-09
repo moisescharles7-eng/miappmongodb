@@ -1,0 +1,40 @@
+# ============================================================
+# Lab Docker — Semana 5 — Redis Stack
+# MBD-106 · Bases de Datos NoSQL · UAPA
+#
+# Este compose es AUTOCONTENIDO: solo levanta Redis Stack.
+# No necesitas ningún otro servicio para esta semana.
+#
+# Para arrancar:
+#   docker compose up -d
+#
+# Para detener:
+#   docker compose down
+#
+# Para detener y borrar todos los datos:
+#   docker compose down -v
+# ============================================================
+
+services:
+  redis-stack:
+    image: redis/redis-stack:latest
+    container_name: redis-uapa
+    restart: unless-stopped
+    ports:
+      - "6379:6379"      # Redis core — clientes (redis-cli, redis-py, etc.)
+      - "8001:8001"      # RedisInsight — UI gráfica en el browser
+    volumes:
+      - redis-data:/data
+    environment:
+      # Persistencia: snapshot RDB cada 60s si hay >= 1000 cambios,
+      # más AOF (append-only file) para durabilidad alta.
+      REDIS_ARGS: "--save 60 1000 --appendonly yes"
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  redis-data:

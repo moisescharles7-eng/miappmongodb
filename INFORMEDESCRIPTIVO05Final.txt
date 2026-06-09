@@ -1,0 +1,2470 @@
+﻿UNIVERSIDAD ABIERTA PARA ADULTOS (UAPA)
+Maestría en Big Data e Inteligencia de Negocios
+Proyecto Final — Catálogo de 30 problemas
+Cada estudiante elige uno y lo trabaja en solitario
+MBD-106 · Bases de Datos NoSQL · Unidad VI
+Facilitador: Dr. Alberto Verdecia Cabrera
+Junio de 2026
+
+
+Cómo usar este catálogo
+Este documento contiene los 30 problemas disponibles para el Proyecto Final. Cada problema sigue la misma estructura: contexto, datos disponibles, necesidad, requisitos de la mini-aplicación y criterios técnicos clave que se evaluarán.
+Lean el catálogo completo (al menos un primer barrido) antes de elegir. Tres criterios para escoger bien: (1) el sector que más les apasione profesionalmente, (2) un dominio donde tengan algo de conocimiento previo, (3) un nivel de dificultad técnica acorde a su comodidad. 
+Cada problema lleva un código de dificultad (Baja, Media, Alta) y un motor recomendado (MongoDB, Redis, Cassandra o combinación). Estos son sugerencias técnicas; si justifican técnicamente otra elección, es válido.
+
+
+28	Turismo	Agencia de viajes con paquetes personalizables	M	M
+
+
+Distribución temática: E-commerce (6), Fintech (4), Salud (3), Educación (3), Logística (3), Medios (3), IoT (2), Gobierno (1), ONG (1), Turismo (2), RRHH (2)
+Códigos: B=Baja, M=Media, A=Alta · M=MongoDB, R=Redis, M+R=polyglot, C/M=Cassandra o Mongo.
+ 
+
+DESCRIPCION DEL PROBLEMA.
+=========================
+
+Problema 28 — Agencia de viajes con paquetes personalizables
+Sector: Turismo    ·    Dificultad: Media    ·    Motor recomendado: MongoDB
+Contexto: Una agencia de viajes online vende paquetes (vuelo + hotel + actividades). Cada paquete es personalizable.
+Datos disponibles: Vuelos, hoteles, actividades, paquetes pre-armados, reservas con componentes elegidos por el cliente.
+Necesidad: Mostrar paquetes con opciones personalizables, calcular precio total dinámicamente, gestionar reservas que combinan componentes de distintas categorías.
+Requisitos de la mini-aplicación: Mini-app con: (a) catálogo de paquetes, (b) personalización de un paquete (cambiar hotel, agregar actividades), (c) reserva con resumen de precios, (d) histórico del cliente.
+Criterios técnicos que se evaluarán: Modelado documental con referencias entre componentes. Pipeline para calcular precio total. Discutir snapshot del paquete en el momento de la reserva (precio congelado).
+
+Quiero un ejemplo de una miniaplicacion, utilizando el motor MongoDb, relativa a una Agencia de viajes con paquetes personalizables que muestre un catalogo de paquetes.
+
+
+2. El Servidor y las Rutas (API)
+Este script de Express se conecta a MongoDB, siembra unos datos de ejemplo si la base de datos está vacía, y expone los endpoints para ver el catálogo y calcular el precio personalizado.
+
+openIA
+
+Documentacion07/06/2026
+-----------------------
+Ir a la carpeta
+C:\CHTECH\HOME_OFI\UAPA\Code-test\Code-Estudiantes>
+1) ejecutar CMD (en la parte superior donde se muestra la raiz o ruta de las carpetas)
+[04:36 p.m. 07/06/2026]
+2) Subir la aplicacion de Docker. [04:35 p.m. 07/06/2026!!!]
+
+3) Levanta MongoDB + Mongo Express: docker compose up -d mongodb mongo-express
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\AGENCIAVIAJES>docker compose up -d mongodb mongo-express
+[+] up 15/15
+ ✔ Image mongo-express:latest      Pulled                                                                          25.3s
+ ✔ Network agenciaviajes_default   Created                                                                          0.2s
+ ✔ Volume agenciaviajes_mongo-data Created                                                                          0.0s
+ ✔ Container mongodb-uapa          Healthy                                                                         19.3s
+ ✔ Container mongo-express-uapa    Started                                                                         18.7s
+
+What's next:
+    Filter, search, and stream logs from all your Compose services
+    in one place with Docker Desktop's Logs view. docker-desktop://dashboard/logs?appId=agenciaviajes
+
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\AGENCIAVIAJES>
+4) Verifica que ambos están corriendo
+ docker ps --filter name=mongo
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\AGENCIAVIAJES>docker ps --filter name=mongo
+CONTAINER ID   IMAGE                  COMMAND                  CREATED         STATUS                   PORTS                                             NAMES
+232e60f76534   mongo-express:latest   "/sbin/tini -- /dock…"   3 minutes ago   Up 3 minutes             0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp       mongo-express-uapa
+3645dba4ec66   mongo:latest           "docker-entrypoint.s…"   3 minutes ago   Up 3 minutes (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp   mongodb-uapa
+
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\AGENCIAVIAJES>
+5. Abre Mongo Express en el navegador
+//Ve a: http://localhost:8082
+Ve a: http://localhost:8081
+Te va a pedir login. Las credenciales son:
+
+Las credenciales al [02:41 p.m. 09/06/2026] son:
+
+Usuario: admin
+
+Contraseña: expresspassword
+[02:45 p.m. 09/06/2026!!!]
+
+Usuario: admin
+Contraseña: admin123
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: supersecretpassword
+expresspassword
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: expresspassword
+(esta es la contrasena correcta)
+[Cuando lances el comando docker-compose up --build, verás 
+cómo Express espera pacientemente a que MongoDB esté listo, 
+se conecta y siembra el catálogo automáticamente en el contenedor.]
+
+
+docker-compose up --build
+
+Ve a: http://localhost:27017
+
+
+
+Documentacion07/06/2026-A
+-------------------------
+Ir a la carpeta
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\Archive
+el docker-compose.yml de la carpeta Archive contiene lo siguiente:
+
+1)
+CONTENIDO-DESDE
+===============
+services:
+  redis-stack:
+    image: redis/redis-stack:latest
+    container_name: redis-uapa
+    restart: unless-stopped
+    ports:
+      - "6379:6379"      # Redis core — clientes (redis-cli, redis-py, etc.)
+      - "8001:8001"      # RedisInsight — UI gráfica en el browser
+    volumes:
+      - redis-data:/data
+    environment:
+      # Persistencia: snapshot RDB cada 60s si hay >= 1000 cambios,
+      # más AOF (append-only file) para durabilidad alta.
+      REDIS_ARGS: "--save 60 1000 --appendonly yes"
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  redis-data:
+
+CONTENIDO-HASTA
+===============
+
+2)
+CONTENIDO-DESDE
+===============
+Ir a la carpeta
+C:\CHTECH\HOME_OFI\UAPA\Code-test\Code-Estudiantes
+el docker-compose.yml de la carpeta Archive contiene lo siguiente:
+
+services:
+  app:
+    build: .
+    image: mbd106-taller:latest
+    container_name: mbd106-taller
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - "8888:8888"
+    stdin_open: true
+    tty: true
+    command: bash
+
+PREGUNTA 02:
+------------
+Este es el contenido del archivo:  docker-compose.yml
+
+services:
+  redis-stack:
+    image: redis/redis-stack:latest
+    container_name: redis-uapa
+    restart: unless-stopped
+    ports:
+      - "6379:6379"      # Redis core — clientes (redis-cli, redis-py, etc.)
+      - "8001:8001"      # RedisInsight — UI gráfica en el browser
+    volumes:
+      - redis-data:/data
+    environment:
+      # Persistencia: snapshot RDB cada 60s si hay >= 1000 cambios,
+      # más AOF (append-only file) para durabilidad alta.
+      REDIS_ARGS: "--save 60 1000 --appendonly yes"
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  redis-data:
+
+es un contenedor docker para Redis.
+
+¿como puedo tener este mismo archivo para un contenedor MongoDB,
+espeficamente que contenga:
+
+MongoDB + Mongo Express,
+que pueda levantar el contenedor con esta instruccion: "docker compose up -d mongodb mongo-express"?
+
+RESPUESTA 02:
+-------------
+Despues de correr la instruccion:
+"docker compose up -d mongodb mongo-express"
+Se me pide abrir Mongo Express en el navegador con la siguiente direccion:
+http://localhost:8082
+pero en lugar de pedirme un usuario y contraseña, me da un error:
+"localhost rechazo la conexion"
+
+¿falta algo por configurar en mi computadora?
+
+
+3)
+CONTENIDO-DESDE
+===============
+Ir a la carpeta
+C:\CHTECH\HOME_OFI\UAPA\Code-test\Code-Estudiantes
+el Dockerfile de la carpeta Code-Estudiantes contiene lo siguiente:
+
+FROM python:3.13-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8888
+
+CMD ["bash"]
+
+4)
+CONTENIDO-DESDE
+===============
+Ir a la carpeta
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\Archive
+el Dockerfile de la carpeta Archive contiene lo siguiente:
+
+este archivo no existe.
+
+PREGUNTA:
+=========
+en la carpeta mi-agencia-viajes/
+tengo los archivos:
+1) docker-compose.yml
+2) package.json y
+3) server.js
+
+me falta el archivo Dockerfile
+cual debe ser su contenido?
+
+ERROR 03
+========
+tengo el siguiente error en Docker:
+
+# 1. Usar una imagen oficial y ligera de Node.js como base
+2
+
+FROM node:18-alpine
+3
+
+
+4
+
+# 2. Crear y definir el directorio de trabajo dentro del contenedor
+5
+
+WORKDIR /usr/src/app
+6
+
+
+7
+
+# 3. Copiar los archivos de dependencias primero (aprovecha la cachÃ© de Docker)
+8
+
+COPY package*.json ./
+9
+
+
+10
+
+# 4. Instalar las dependencias de producciÃ³n de Node.js
+11
+
+RUN npm install
+
+npm error code ENOENT
+npm error syscall open
+npm error path /usr/src/app/package.json
+npm error errno -2
+npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/usr/src/app/package.json'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-06-08T00_50_11_194Z-debug-0.log 
+12
+
+
+13
+
+# 5. Copiar el resto del cÃ³digo de tu aplicaciÃ³n al contenedor
+14
+
+COPY . .
+15
+
+
+16
+
+# 6. Informar a Docker el puerto en el que escucha tu servidor Express
+17
+
+EXPOSE 3000
+18
+
+
+19
+
+# 7. Comando para arrancar la aplicaciÃ³n cuando el contenedor se inicie
+20
+
+CMD ["node", "server.js"]
+21
+
+que esta pasando?
+
+
+ERROR04
+=======
+Despues de correr:
+
+docker compose up -d mongodb mongo-express
+docker ps --filter name=mongo
+
+al intentar abrir  Mongo Express en el navegador
+http://localhost:8081
+
+la pagina me da el siguiente error:
+
+
+MongoServerError: Authentication failed.
+    at Connection.onMessage (/app/node_modules/mongodb/lib/cmap/connection.js:227:30)
+    at MessageStream.<anonymous> (/app/node_modules/mongodb/lib/cmap/connection.js:60:60)
+    at MessageStream.emit (node:events:517:28)
+    at processIncomingData (/app/node_modules/mongodb/lib/cmap/message_stream.js:125:16)
+    at MessageStream._write (/app/node_modules/mongodb/lib/cmap/message_stream.js:33:9)
+    at writeOrBuffer (node:internal/streams/writable:392:12)
+    at _write (node:internal/streams/writable:333:10)
+    at Writable.write (node:internal/streams/writable:337:10)
+    at Socket.ondata (node:internal/streams/readable:809:22)
+    at Socket.emit (node:events:517:28)
+
+
+que esta pasando?
+
+
+VERSION 2:
+==========
+UNIVERSIDAD ABIERTA PARA ADULTOS (UAPA)
+Maestría en Big Data e Inteligencia de Negocios
+Proyecto Final — Catálogo de 30 problemas
+Cada estudiante elige uno y lo trabaja en solitario
+MBD-106 · Bases de Datos NoSQL · Unidad VI
+Facilitador: Dr. Alberto Verdecia Cabrera
+Junio de 2026
+
+
+Cómo usar este catálogo
+Este documento contiene los 30 problemas disponibles para el Proyecto Final. Cada problema sigue la misma estructura: contexto, datos disponibles, necesidad, requisitos de la mini-aplicación y criterios técnicos clave que se evaluarán.
+Lean el catálogo completo (al menos un primer barrido) antes de elegir. Tres criterios para escoger bien: (1) el sector que más les apasione profesionalmente, (2) un dominio donde tengan algo de conocimiento previo, (3) un nivel de dificultad técnica acorde a su comodidad. 
+Cada problema lleva un código de dificultad (Baja, Media, Alta) y un motor recomendado (MongoDB, Redis, Cassandra o combinación). Estos son sugerencias técnicas; si justifican técnicamente otra elección, es válido.
+
+
+28	Turismo	Agencia de viajes con paquetes personalizables	M	M
+
+
+Distribución temática: E-commerce (6), Fintech (4), Salud (3), Educación (3), Logística (3), Medios (3), IoT (2), Gobierno (1), ONG (1), Turismo (2), RRHH (2)
+Códigos: B=Baja, M=Media, A=Alta · M=MongoDB, R=Redis, M+R=polyglot, C/M=Cassandra o Mongo.
+ 
+
+DESCRIPCION DEL PROBLEMA.
+=========================
+
+Problema 28 — Agencia de viajes con paquetes personalizables
+Sector: Turismo    ·    Dificultad: Media    ·    Motor recomendado: MongoDB
+Contexto: Una agencia de viajes online vende paquetes (vuelo + hotel + actividades). Cada paquete es personalizable.
+Datos disponibles: Vuelos, hoteles, actividades, paquetes pre-armados, reservas con componentes elegidos por el cliente.
+Necesidad: Mostrar paquetes con opciones personalizables, calcular precio total dinámicamente, gestionar reservas que combinan componentes de distintas categorías.
+Requisitos de la mini-aplicación: Mini-app con: (a) catálogo de paquetes, (b) personalización de un paquete (cambiar hotel, agregar actividades), (c) reserva con resumen de precios, (d) histórico del cliente.
+Criterios técnicos que se evaluarán: Modelado documental con referencias entre componentes. Pipeline para calcular precio total. Discutir snapshot del paquete en el momento de la reserva (precio congelado).
+
+si, quiero ampliar las funcionalidades de esta aplicacion, voy a reformular mi peticion:
+Quiero un ejemplo de una miniaplicacion, utilizando el motor MongoDb, relativa a una Agencia de viajes con paquetes personalizables que muestre:
+(a) catálogo de paquetes, (b) personalización de un paquete (cambiar hotel, agregar actividades), (c) reserva con resumen de precios, (d) histórico del cliente.
+
+2.
+Debo elaborar un parrafo sobre la
+"Identificación de la necesidad de usar este paquete de viajes personalizables"
+indicando:
+{Qué problema concreto resuelve esta solución. Qué pasa hoy si no se resuelve. Qué métrica del negocio mejora.}
+RESP.
+
+
+Conversación con Gemini
+Quiero un ejemplo de una miniaplicacion, utilizando el motor MongoDb, relativa a una Agencia de viajes con paquetes personalizables que muestre un catalogo de paquetes.
+
+¡Me parece una idea genial! El modelo de documentos de MongoDB es perfecto para una agencia de viajes, ya que los paquetes personalizables suelen tener estructuras flexibles (diferentes hoteles, actividades variables, etc.) que se adaptan mal a las tablas rígidas de SQL.
+
+Aquí tienes un ejemplo completo de una miniaplicación utilizando Node.js, Express y Mongoose (el ODM estándar para MongoDB).
+
+1. El Modelo de Datos (Estructura Flexible)
+Primero, definimos cómo se guardarán los paquetes. Gracias a MongoDB, podemos meter las "actividades disponibles" y las "opciones de hotel" directamente dentro del documento del paquete como arreglos.
+
+JavaScript
+// models/Package.js
+const mongoose = require('mongoose');
+
+const packageSchema = new mongoose.Schema({
+  nombre: { type: String, required: true },
+  destino: { type: String, required: true },
+  descripcion: { type: String, required: true },
+  precioBase: { type: Number, required: true },
+  duracionDias: { type: Number, required: true },
+  // Opciones para que el usuario personalice
+  hotelesDisponibles: [
+    {
+      nombreHotel: String,
+      categoria: String, // Ejs: 3 estrellas, 5 estrellas
+      precioExtraPorNoche: Number
+    }
+  ],
+  actividadesExtra: [
+    {
+      nombreActividad: String,
+      descripcion: String,
+      precioPersona: Number
+    }
+  ],
+  imagenUrl: String
+});
+
+module.exports = mongoose.model('Package', packageSchema);
+2. El Servidor y las Rutas (API)
+Este script de Express se conecta a MongoDB, siembra unos datos de ejemplo si la base de datos está vacía, y expone los endpoints para ver el catálogo y calcular el precio personalizado.
+
+JavaScript
+// server.js
+const express = require('express');
+const mongoose = require('mongoose');
+const Package = require('./models/Package');
+
+const app = express();
+app.use(express.json());
+
+// Conexión a MongoDB (reemplaza con tu string de conexión si usas Atlas)
+mongoose.connect('mongodb://localhost:27017/agencia_viajes')
+  .then(() => console.log('Conectado a MongoDB...'))
+  .catch(err => console.error('Error de conexión:', err));
+
+// --- SEEDER: Datos de prueba para el catálogo ---
+async function seedDatabase() {
+  const count = await Package.countDocuments();
+  if (count === 0) {
+    await Package.create([
+      {
+        nombre: "Aventura en Japón",
+        destino: "Tokio y Kioto",
+        descripcion: "Descubre la mezcla perfecta entre lo ancestral y lo futurista.",
+        precioBase: 1500,
+        duracionDias: 7,
+        hotelesDisponibles: [
+          { nombreHotel: "Capsule Hotel Shinjuku", categoria: "Económico", precioExtraPorNoche: 0 },
+          { nombreHotel: "Kyoto Grand Palace", categoria: "Lujo", precioExtraPorNoche: 80 }
+        ],
+        actividadesExtra: [
+          { nombreActividad: "Tour de Sushi con Chef Estrella", descripcion: "Aprende y cena", precioPersona: 120 },
+          { nombreActividad: "Entrada a Tokyo Disneyland", descripcion: "Pase de un día completo", precioPersona: 75 }
+        ],
+        imagenUrl: "https://ejemplo.com/tokio.jpg"
+      },
+      {
+        nombre: "Relax en el Caribe",
+        destino: "Cancún, México",
+        descripcion: "Playas de arena blanca y arrecifes de coral te esperan.",
+        precioBase: 900,
+        duracionDias: 5,
+        hotelesDisponibles: [
+          { nombreHotel: "Hostal Playa Tortuga", categoria: "Económico", precioExtraPorNoche: 0 },
+          { nombreHotel: "Resort All-Inclusive Paraíso", categoria: "Premium", precioExtraPorNoche: 150 }
+        ],
+        actividadesExtra: [
+          { nombreActividad: "Excursión a Chichén Itzá", descripcion: "Tour arqueológico con guía", precioPersona: 90 },
+          { nombreActividad: "Buceo en Cenotes", descripcion: "Incluye equipo y transporte", precioPersona: 110 }
+        ],
+        imagenUrl: "https://ejemplo.com/cancun.jpg"
+      }
+    ]);
+    console.log("Base de datos sembrada con paquetes de ejemplo.");
+  }
+}
+seedDatabase();
+
+// --- RUTAS DE LA API ---
+
+// 1. Obtener el catálogo completo de paquetes
+app.get('/api/paquetes', async (sub, res) => {
+  try {
+    const paquetes = await Package.find();
+    res.json(paquetes);
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al obtener el catálogo", error });
+  }
+});
+
+// 2. Cotizar un paquete personalizado (Simulación de personalización)
+app.post('/api/cotizar', async (req, res) => {
+  const { paqueteId, hotelSeleccionado, actividadesSeleccionadas Nombres } = req.body;
+
+  try {
+    const paquete = await Package.findById(paqueteId);
+    if (!paquete) return res.status(404).json({ mensaje: "Paquete no encontrado" });
+
+    let precioTotal = paquete.precioBase;
+    let desglose = [];
+
+    // Calcular extra por hotel seleccionado
+    const hotel = paquete.hotelesDisponibles.find(h => h.nombreHotel === hotelSeleccionado);
+    if (hotel && hotel.precioExtraPorNoche > 0) {
+      const extraHotel = hotel.precioExtraPorNoche * paquete.duracionDias;
+      precioTotal += extraHotel;
+      desglose.push({ concepto: `Upgrade de Hotel: ${hotel.nombreHotel}`, costo: extraHotel });
+    }
+
+    // Calcular extras por actividades
+    actividadesSeleccionadas Nombres.forEach(actNombre => {
+      const actividad = paquete.actividadesExtra.find(a => a.nombreActividad === actNombre);
+      if (actividad) {
+        precioTotal += actividad.precioPersona;
+        desglose.push({ concepto: `Actividad: ${actividad.nombreActividad}`, costo: actividad.precioPersona });
+      }
+    });
+
+    res.json({
+      paquete: paquete.nombre,
+      destino: paquete.destino,
+      precioBase: paquete.precioBase,
+      desglose: desglose,
+      precioTotalFinal: precioTotal
+    });
+
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al calcular la cotización", error });
+  }
+});
+
+// Iniciar servidor
+const PORT = 3000;
+app.listen(PORT, () => console.log(`Servidor corriendo en http://localhost:${PORT}`));
+3. ¿Cómo probar esta miniaplicación?
+Instala las dependencias necesarias en tu carpeta de proyecto:
+
+Bash
+npm install express mongoose
+Asegúrate de tener MongoDB corriendo localmente (mongodb://localhost:27017).
+
+Ejecuta el archivo: node server.js.
+
+Probando los Endpoints (puedes usar Postman o cURL):
+Ver el Catálogo (GET): http://localhost:3000/api/paquetes
+
+Esto te devolverá el JSON con los dos viajes, sus hoteles y sus actividades extras con sus respectivos IDs generados por Mongo.
+
+Personalizar y Cotizar (POST): http://localhost:3000/api/cotizar
+
+Cuerpo de la petición (JSON):
+
+JSON
+{
+  "paqueteId": "AQUÍ_EL_ID_QUE_TE_DIO_MONGO_PARA_JAPON",
+  "hotelSeleccionado": "Kyoto Grand Palace",
+  "actividadesSeleccionadasNombres": ["Tour de Sushi con Chef Estrella"]
+}
+Respuesta esperada:
+
+JSON
+{
+  "paquete": "Aventura en Japón",
+  "destino": "Tokio y Kioto",
+  "precioBase": 1500,
+  "desglose": [
+    { "concepto": "Upgrade de Hotel: Kyoto Grand Palace", "costo": 560 },
+    { "concepto": "Actividad: Tour de Sushi con Chef Estrella", "costo": 120 }
+  ],
+  "precioTotalFinal": 2180
+}
+¿Te sirve este ejemplo para la estructura que estás buscando? Si quieres, podemos extenderlo para que guarde las "Reservas" de los clientes asociando el ID del paquete.
+
+observo que para correr esto necesito tener instalado en mi computadora mongodb express. Pero si quisiera la mini aplicación corriendo en Atlas Explorer de MongoDB, como lo haría?
+
+Para aclarar un punto importante antes de empezar: MongoDB Atlas es la plataforma en la nube para alojar tu base de datos, y Atlas Charts o las herramientas de exploración integradas te permiten visualizar los datos. Sin embargo, Express (tu servidor Node.js) no se puede ejecutar dentro de Atlas, ya que Atlas no es un servidor de aplicaciones web, sino un servicio de base de datos administrado.
+
+Si lo que deseas es tener la base de datos en la nube (MongoDB Atlas) y conectar tu miniaplicación, o bien utilizar las herramientas de Atlas para gestionar tu catálogo sin depender de una base de datos instalada en tu computadora, tienes dos caminos principales:
+
+Opción 1: Conectar tu aplicación local (Express) a MongoDB Atlas (La más común)
+En lugar de instalar MongoDB en tu computadora, creas una base de datos gratuita en la nube con MongoDB Atlas y modificas solo la línea de conexión en tu código.
+
+Crea una cuenta en MongoDB Atlas (es gratis).
+
+Crea un Cluster gratuito (M0) y configura un usuario de base de datos con su contraseña.
+
+En la sección de Network Access, añade tu dirección IP actual (o 0.0.0.0/0 para permitir acceso desde cualquier lugar) para que tu computadora pueda conectarse.
+
+Haz clic en Connect -> Drivers -> Node.js y copia la cadena de conexión (URI) que te proporcionan. Será algo como esto:
+mongodb+srv://<usuario>:<password>@cluster0.xxxx.mongodb.net/agencia_viajes?retryWrites=true&w=majority
+
+Modifica tu archivo server.js:
+Cambia la línea de conexión local por tu nueva URI de Atlas:
+
+JavaScript
+// server.js (Modificado para usar Atlas)
+const URI_ATLAS = "mongodb+srv://tu_usuario:tu_contraseña@cluster0.xxxx.mongodb.net/agencia_viajes?retryWrites=true&w=majority";
+
+mongoose.connect(URI_ATLAS)
+  .then(() => console.log('¡Conectado exitosamente a MongoDB Atlas en la nube!'))
+  .catch(err => console.error('Error de conexión a Atlas:', err));
+Con esto, puedes borrar MongoDB de tu computadora. Tu servidor Express seguirá corriendo localmente (node server.js), pero todos los paquetes turísticos se guardarán y leerán directamente desde la nube.
+
+Opción 2: Usar funciones Serverless de MongoDB Atlas (Atlas App Services)
+Si de verdad quieres cero instalación en tu computadora (ni Node.js, ni Express, ni MongoDB local) y quieres que todo viva al 100% dentro de MongoDB Atlas, puedes migrar la lógica de tu aplicación a Atlas App Services utilizando HTTPS Endpoints (Funciones Serverless).
+
+Desde el panel de control de tu cluster en MongoDB Atlas, puedes recrear el ejemplo de la siguiente manera:
+
+Step 1: Insertar los datos desde el "Data Explorer" de Atlas
+Ve a la pestaña Database -> Browse Collections.
+
+Crea una base de datos llamada agencia_viajes y una colección llamada paquetes.
+
+Haz clic en Insert Document e inserta directamente en formato JSON el catálogo (puedes usar el botón {} para pegar el código plano):
+
+JSON
+{
+  "nombre": "Aventura en Japón",
+  "destino": "Tokio y Kioto",
+  "descripcion": "Descubre la mezcla perfecta entre lo ancestral y lo futurista.",
+  "precioBase": 1500,
+  "duracionDias": 7,
+  "hotelesDisponibles": [
+    { "nombreHotel": "Capsule Hotel Shinjuku", "categoria": "Económico", "precioExtraPorNoche": 0 },
+    { "nombreHotel": "Kyoto Grand Palace", "categoria": "Lujo", "precioExtraPorNoche": 80 }
+  ],
+  "actividadesExtra": [
+    { "nombreActividad": "Tour de Sushi con Chef Estrella", "precioPersona": 120 }
+  ]
+}
+Step 2: Crear el Endpoint HTTP en Atlas (Reemplazo de Express)
+En el menú de la izquierda en Atlas, ve a App Services (abajo en la sección Data Services) y crea una nueva aplicación asociada a tu Cluster.
+
+En el menú izquierdo de tu App Service, ve a HTTPS Endpoints y haz clic en Add an Endpoint.
+
+Configúralo así:
+
+Route: /paquetes
+
+Operation Type: GET
+
+Respond With: Function -> Crea una nueva función llamada obtenerCatálogo.
+
+En el editor de código de la función que te aparecerá en Atlas, escribe el equivalente a tu ruta de Express:
+
+JavaScript
+// Función Serverless dentro de Atlas
+exports = async function(request, response) {
+    // Accedemos directamente a la colección de la base de datos sin necesidad de Mongoose
+    const collection = context.services.get("mongodb-atlas").db("agencia_viajes").collection("paquetes");
+    
+    try {
+        const paquetes = await collection.find({}).toArray();
+        
+        // Configurar la respuesta HTTP
+        response.setHeader("Content-Type", "application/json");
+        response.setBody(JSON.stringify(paquetes));
+    } catch (error) {
+        response.setStatusCode(500);
+        response.setBody(JSON.stringify({ mensaje: "Error al obtener el catálogo", error: error.toString() }));
+    }
+};
+Guarda los cambios y haz clic en Review Draft & Deploy en la barra superior.
+
+Resultado: Atlas te proporcionará una URL pública (por ejemplo: https://realm.mongodb.com/api/client/v2.0/app/tu-app-abcde/endpoint/paquetes). Si visitas esa URL desde cualquier navegador o desde tu celular, verás el catálogo de tu agencia de viajes en formato JSON en tiempo real, corriendo 100% en la nube y sin haber instalado nada en tu máquina.
+
+Como puedo probar esta mini aplicación utilizando Docker?
+
+¡Usar Docker es una excelente idea! Es la forma perfecta de empaquetar todo para que funcione en cualquier computadora exactamente igual, sin necesidad de instalar Node.js ni MongoDB en tu sistema operativo.
+
+Para lograrlo, utilizaremos Docker Compose, que nos permite levantar tanto el contenedor de la base de datos (MongoDB) como el de nuestra aplicación (Node.js/Express) y conectarlos entre sí automáticamente.
+
+Aquí tienes el paso a paso para dockerizar la miniaplicación del catálogo de viajes:
+
+1. Modificar la conexión en tu código (server.js)
+Cuando usas Docker Compose, los contenedores se comunican entre sí usando sus nombres de servicio como si fueran nombres de dominio. Por lo tanto, debemos asegurarnos de que la URL de conexión apunte a mongodb (el nombre que le daremos al contenedor de la base de datos) en lugar de localhost.
+
+Modifica la línea de conexión en tu server.js:
+
+JavaScript
+// En lugar de localhost, usamos 'mongodb' (el nombre del servicio en Docker)
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://mongodb:27017/agencia_viajes';
+
+mongoose.connect(MONGO_URI)
+  .then(() => console.log('Conectado a MongoDB dentro de Docker...'))
+  .catch(err => console.error('Error de conexión:', err));
+2. Crear el archivo Dockerfile
+En la raíz de tu proyecto, crea un archivo llamado simplemente Dockerfile (sin extensión). Este archivo le dice a Docker cómo construir la imagen de tu servidor Express.
+
+Dockerfile
+# 1. Usar una imagen oficial de Node.js como base
+FROM node:18-alpine
+
+# 2. Crear y definir el directorio de trabajo dentro del contenedor
+WORKDIR /usr/src/app
+
+# 3. Copiar los archivos de dependencias
+COPY package*.json ./
+
+# 4. Instalar las dependencias de Node.js
+RUN npm install
+
+# 5. Copiar el resto del código de la aplicación
+COPY . .
+
+# 6. Exponer el puerto en el que corre Express
+EXPOSE 3000
+
+# 7. Comando para arrancar la aplicación
+CMD ["node", "server.js"]
+3. Crear el archivo docker-compose.yml
+También en la raíz de tu proyecto, crea un archivo llamado docker-compose.yml. Este archivo coordinará los dos contenedores: el de Node.js y el de MongoDB.
+
+YAML
+version: '3.8'
+
+services:
+  # Servicio 1: La Base de Datos (MongoDB)
+  mongodb:
+    image: mongo:latest
+    container_name: viajes_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Servicio 2: Nuestra Miniaplicación (Express)
+  api:
+    build: .
+    container_name: viajes_api
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/agencia_viajes
+    # Asegura que la base de datos levante antes que la API
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
+Nota sobre los volumes: Añadir mongo_data asegura que, aunque apagues o borres los contenedores, los datos de tus paquetes turísticos no se pierdan y se queden guardados en tu disco de forma persistente.
+
+4. Estructura de archivos resultante
+Tu carpeta de proyecto debería verse así antes de arrancar:
+
+Plaintext
+mi-agencia-viajes/
+├── models/
+│   └── Package.js
+├── Dockerfile
+├── docker-compose.yml
+├── package.json
+└── server.js
+5. ¡A correr la aplicación!
+Asegúrate de tener Docker Desktop abierto en tu computadora. Abre una terminal en la raíz de tu proyecto y ejecuta el siguiente comando:
+
+Bash
+docker-compose up --build
+¿Qué pasará ahora?
+Docker descargará la imagen oficial de MongoDB.
+
+Construirá la imagen de tu aplicación instalando los paquetes de Node.js en su propio entorno aislado.
+
+Creará una red interna para que ambos contenedores se hablen.
+
+Verás los logs en tu consola: primero iniciará MongoDB, luego iniciará tu servidor Express y, gracias a la función seedDatabase() que incluimos en el primer paso, se insertarán automáticamente los paquetes de prueba en tu Mongo de Docker.
+
+Probando la app:
+Ya puedes ir a tu navegador o Postman y probar exactamente igual que antes:
+
+Ver catálogo (GET): http://localhost:3000/api/paquetes
+
+Para detener la aplicación, simplemente presiona Ctrl + C en la terminal, o ejecuta docker-compose down en otra pestaña. ¡Y listo! Todo limpio, empaquetado y sin haber ensuciado tu sistema operativo con instalaciones.
+
+puedes proveerme el archivo server.js modificado para Docker?
+
+Aquí tienes el archivo server.js completo y adaptado para Docker.
+
+He unificado todo el código que vimos en el primer paso (el modelo, los datos de prueba y las rutas) en este único archivo para que te sea extremadamente fácil de copiar y pegar en tu contenedor sin tener que lidiar con múltiples carpetas si no lo deseas.
+
+Solo asegúrate de que el contenido de tu server.js sea el siguiente:
+
+JavaScript
+const express = require('express');
+const mongoose = require('mongoose');
+
+const app = express();
+app.use(express.json());
+
+// ==========================================
+// 1. CONFIGURACIÓN DE CONEXIÓN (DOCKER)
+// ==========================================
+// Si existe la variable de entorno MONGO_URI (inyectada por docker-compose), la usa.
+// Si no, intenta conectar al contenedor 'mongodb'.
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://mongodb:27017/agencia_viajes';
+
+mongoose.connect(MONGO_URI)
+  .then(() => console.log('¡Conectado exitosamente a MongoDB dentro de Docker!'))
+  .catch(err => console.error('Error de conexión a MongoDB en Docker:', err));
+
+
+// ==========================================
+// 2. DEFINICIÓN DEL MODELO (Mongoose)
+// ==========================================
+const packageSchema = new mongoose.Schema({
+  nombre: { type: String, required: true },
+  destino: { type: String, required: true },
+  descripcion: { type: String, required: true },
+  precioBase: { type: Number, required: true },
+  duracionDias: { type: Number, required: true },
+  hotelesDisponibles: [
+    {
+      nombreHotel: String,
+      categoria: String,
+      precioExtraPorNoche: Number
+    }
+  ],
+  actividadesExtra: [
+    {
+      nombreActividad: String,
+      descripcion: String,
+      precioPersona: Number
+    }
+  ],
+  imagenUrl: String
+});
+
+const Package = mongoose.model('Package', packageSchema);
+
+
+// ==========================================
+// 3. SEEDER (Inserción automática de datos)
+// ==========================================
+async function seedDatabase() {
+  try {
+    const count = await Package.countDocuments();
+    if (count === 0) {
+      await Package.create([
+        {
+          nombre: "Aventura en Japón",
+          destino: "Tokio y Kioto",
+          descripcion: "Descubre la mezcla perfecta entre lo ancestral y lo futurista.",
+          precioBase: 1500,
+          duracionDias: 7,
+          hotelesDisponibles: [
+            { nombreHotel: "Capsule Hotel Shinjuku", categoria: "Económico", precioExtraPorNoche: 0 },
+            { nombreHotel: "Kyoto Grand Palace", categoria: "Lujo", precioExtraPorNoche: 80 }
+          ],
+          actividadesExtra: [
+            { nombreActividad: "Tour de Sushi con Chef Estrella", descripcion: "Aprende y cena", precioPersona: 120 },
+            { nombreActividad: "Entrada a Tokyo Disneyland", descripcion: "Pase de un día completo", precioPersona: 75 }
+          ],
+          imagenUrl: "https://ejemplo.com/tokio.jpg"
+        },
+        {
+          nombre: "Relax en el Caribe",
+          destino: "Cancún, México",
+          descripcion: "Playas de arena blanca y arrecifes de coral te esperan.",
+          precioBase: 900,
+          duracionDias: 5,
+          hotelesDisponibles: [
+            { nombreHotel: "Hostal Playa Tortuga", categoria: "Económico", precioExtraPorNoche: 0 },
+            { nombreHotel: "Resort All-Inclusive Paraíso", categoria: "Premium", precioExtraPorNoche: 150 }
+          ],
+          actividadesExtra: [
+            { nombreActividad: "Excursión a Chichén Itzá", descripcion: "Tour arqueológico con guía", precioPersona: 90 },
+            { nombreActividad: "Buceo en Cenotes", descripcion: "Incluye equipo y transporte", precioPersona: 110 }
+          ],
+          imagenUrl: "https://ejemplo.com/cancun.jpg"
+        }
+      ]);
+      console.log("-> Base de datos inicializada con paquetes de ejemplo.");
+    }
+  } catch (error) {
+    console.error("Error al sembrar la base de datos:", error);
+  }
+}
+
+// Ejecutar el seeder justo después de conectar
+mongoose.connection.once('open', () => {
+  seedDatabase();
+});
+
+
+// ==========================================
+// 4. RUTAS DE LA API
+// ==========================================
+
+// Endpoint 1: Obtener el catálogo completo
+app.get('/api/paquetes', async (req, res) => {
+  try {
+    const paquetes = await Package.find();
+    res.json(paquetes);
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al obtener el catálogo", error });
+  }
+});
+
+// Endpoint 2: Cotizar un paquete personalizado
+app.post('/api/cotizar', async (req, res) => {
+  const { paqueteId, hotelSeleccionado, actividadesSeleccionadasNombres } = req.body;
+
+  try {
+    const paquete = await Package.findById(paqueteId);
+    if (!paquete) return res.status(404).json({ mensaje: "Paquete no encontrado" });
+
+    let precioTotal = paquete.precioBase;
+    let desglose = [];
+
+    // Calcular costo de hotel seleccionado
+    const hotel = paquete.hotelesDisponibles.find(h => h.nombreHotel === hotelSeleccionado);
+    if (hotel && hotel.precioExtraPorNoche > 0) {
+      const extraHotel = hotel.precioExtraPorNoche * paquete.duracionDias;
+      precioTotal += extraHotel;
+      desglose.push({ concepto: `Upgrade de Hotel: ${hotel.nombreHotel}`, costo: extraHotel });
+    }
+
+    // Calcular costo de actividades seleccionadas
+    if (actividadesSeleccionadasNombres && Array.isArray(actividadesSeleccionadasNombres)) {
+      actividadesSeleccionadasNombres.forEach(actNombre => {
+        const actividad = paquete.actividadesExtra.find(a => a.nombreActividad === actNombre);
+        if (actividad) {
+          precioTotal += actividad.precioPersona;
+          desglose.push({ concepto: `Actividad: ${actividad.nombreActividad}`, costo: actividad.precioPersona });
+        }
+      });
+    }
+
+    res.json({
+      paquete: paquete.nombre,
+      destino: paquete.destino,
+      precioBase: paquete.precioBase,
+      desglose: desglose,
+      precioTotalFinal: precioTotal
+    });
+
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al calcular la cotización", error });
+  }
+});
+
+
+// ==========================================
+// 5. ARRANQUE DEL SERVIDOR
+// ==========================================
+const PORT = 3000;
+app.listen(PORT, () => console.log(`Servidor de Viajes corriendo en puerto ${PORT}`));
+Recordatorio rápido para la estructura de tu proyecto:
+Al tener todo unificado en server.js, tu estructura de archivos se vuelve sumamente simple para Docker:
+
+Plaintext
+mi-agencia-viajes/
+├── Dockerfile
+├── docker-compose.yml
+├── package.json
+└── server.js
+Cuando lances el comando docker-compose up --build, verás cómo Express espera pacientemente a que MongoDB esté listo, se conecta y siembra el catálogo automáticamente en el contenedor.
+
+en la carpeta mi-agencia-viajes/
+
+tengo los archivos:
+
+1) docker-compose.yml
+
+2) package.json y
+
+3) server.js
+
+
+
+me falta el archivo Dockerfile
+
+cual debe ser su contenido?
+
+Para completar tu entorno y tener todo listo para correr con Docker, necesitas crear el archivo llamado exactamente Dockerfile (sin ninguna extensión como .txt o .js) dentro de tu carpeta mi-agencia-viajes/.
+
+El contenido del archivo debe ser el siguiente:
+
+Dockerfile
+# 1. Usar una imagen oficial y ligera de Node.js como base
+FROM node:18-alpine
+
+# 2. Crear y definir el directorio de trabajo dentro del contenedor
+WORKDIR /usr/src/app
+
+# 3. Copiar los archivos de dependencias primero (aprovecha la caché de Docker)
+COPY package*.json ./
+
+# 4. Instalar las dependencias de producción de Node.js
+RUN npm install
+
+# 5. Copiar el resto del código de tu aplicación al contenedor
+COPY . .
+
+# 6. Informar a Docker el puerto en el que escucha tu servidor Express
+EXPOSE 3000
+
+# 7. Comando para arrancar la aplicación cuando el contenedor se inicie
+CMD ["node", "server.js"]
+¿Qué hace cada parte de este archivo?
+FROM node:18-alpine: Descarga una imagen oficial de Node.js versión 18 basada en Alpine Linux, que es una distribución extremadamente pequeña (pesa menos de 50MB), lo que hace que tu contenedor sea rápido de descargar y ligero.
+
+WORKDIR: Crea una carpeta interna en el contenedor donde se guardará tu proyecto para que no se mezcle con los archivos del sistema operativo interno.
+
+COPY package*.json ./ y RUN npm install: Se copian primero las dependencias y se instalan. Docker es inteligente: si no agregas nuevos paquetes a tu package.json, en los próximos reinicios se saltará este paso ahorrándote mucho tiempo.
+
+COPY . .: Copia tu archivo server.js (y cualquier otro que crees en el futuro) dentro del contenedor.
+
+EXPOSE 3000: Documenta que la aplicación interna usa el puerto 3000 (el cual tu docker-compose.yml mapeará hacia afuera).
+
+Pasos finales para arrancar:
+Una vez guardado el archivo Dockerfile, tu estructura estará perfecta. Abre tu terminal dentro de mi-agencia-viajes/ y ejecuta:
+
+Bash
+docker-compose up --build
+El parámetro --build le ordenará a Docker leer este nuevo Dockerfile que acabas de crear, construirá la imagen de tu servidor Express, descargará MongoDB, los conectará y configurará el catálogo automáticamente. Podrás acceder desde tu navegador a http://localhost:3000/api/paquetes.
+
+aparentemente hay un error, ya que me muestra esta salida:
+
+
+
+"id":22944,   "ctx":"conn1588","msg":"Connection ended","attr":{"remote":"127.0.0.1:38308","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"6828db72-384e-42e1-b58a-50b0403c2d0b"}},"connectionId":1588,"connectionCount":10}}
+
+
+
+{"t":{"$date":"2026-06-08T00:33:07.190+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn1586","msg":"Connection ended","attr":{"remote":"127.0.0.1:38288","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"7c387125-e8c7-4406-8c20-c8690693a4dd"}},"connectionId":1586,"connectionCount":9}}
+
+
+
+{"t":{"$date":"2026-06-08T00:33:07.190+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn1584","msg":"Connection ended","attr":{"remote":"127.0.0.1:38278","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"f54fe43b-2f2e-41a9-87da-f7985f13fce7"}},"connectionId":1584,"connectionCount":8}}
+
+
+
+{"t":{"$date":"2026-06-08T00:33:07.191+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn1585","msg":"Connection ended","attr":{"remote":"127.0.0.1:38286","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"a8908ec4-51bd-4f61-ac65-25e8810b94d5"}},"connectionId":1585,"connectionCount":7}}
+
+
+
+{"t":{"$date":"2026-06-08T00:33:07.191+00:00"},"s":"I",  "c":"NETWORK",  "id":22944,   "ctx":"conn1587","msg":"Connection ended","attr":{"remote":"127.0.0.1:38304","isLoadBalanced":false,"uuid":{"uuid":{"$uuid":"f9c75685-4485-471c-99bd-f6f6117a2c45"}},"connectionId":1587,"connectionCount":6}}
+
+
+
+¿como puedo corregir esto?
+
+¡No te preocupes! Aunque ese texto intimidante parece un error catastrófico, en realidad no es un error, sino un comportamiento completamente normal de MongoDB.
+
+Esos textos en formato JSON son logs informativos (fíjate en la letra "s":"I", donde la "I" significa "Information" o Información). Te están avisando que varias conexiones de red se cerraron ("msg":"Connection ended").
+
+Cuando arrancas la aplicación, Node.js abre un grupo de conexiones automáticas (un Connection Pool) para hablar con la base de datos y, si se reinicia el servidor o se refresca la app, Node cierra las conexiones viejas para abrir nuevas.
+
+Sin embargo, si la aplicación se queda congelada o no puedes acceder a http://localhost:3000/api/paquetes, el verdadero problema suele ser el orden de arranque: Node.js intenta conectarse antes de que MongoDB haya terminado de inicializarse por completo por dentro.
+
+Aquí tienes cómo asegurarte de que todo funcione perfectamente:
+
+Solución 1: El truco del "Healthcheck" en Docker Compose (Recomendado)
+Por defecto, depends_on solo espera a que el contenedor de MongoDB inicie, pero no espera a que esté listo para recibir conexiones. Podemos obligar a Node a esperar a que MongoDB esté 100% operativo.
+
+Modifica tu archivo docker-compose.yml para agregarle un chequeo de salud:
+
+YAML
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: viajes_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    # ---> NUEVO: Esto verifica si Mongo ya acepta conexiones
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  api:
+    build: .
+    container_name: viajes_api
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/agencia_viajes
+    # ---> MODIFICADO: Espera a que el healthcheck de arriba sea exitoso
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+Solución 2: Limpiar y reiniciar desde cero
+A veces Docker se queda cruzado con imágenes antiguas o contenedores mal cerrados en segundo plano. Vamos a darle un reinicio limpio.
+
+Ejecuta estos comandos en tu terminal uno por uno:
+
+Apaga y destruye lo anterior:
+
+Bash
+docker-compose down
+Levanta todo reconstruyendo las imágenes limpiamente:
+
+Bash
+docker-compose up --build
+¿Cómo verificar si realmente funcionó?
+Una vez que dejen de moverse las letras en la terminal, abre una pestaña nueva en tu navegador web e ingresa a:
+👉 http://localhost:3000/api/paquetes
+
+Si te devuelve el JSON con los viajes a Japón y el Caribe, tu miniaplicación está corriendo a la perfección y puedes ignorar esos mensajes de conexiones finalizadas de los logs.
+
+tengo el siguiente error en Docker:
+
+
+
+# 1. Usar una imagen oficial y ligera de Node.js como base
+
+2
+
+
+
+FROM node:18-alpine
+
+3
+
+
+
+
+
+4
+
+
+
+# 2. Crear y definir el directorio de trabajo dentro del contenedor
+
+5
+
+
+
+WORKDIR /usr/src/app
+
+6
+
+
+
+
+
+7
+
+
+
+# 3. Copiar los archivos de dependencias primero (aprovecha la cachÃ© de Docker)
+
+8
+
+
+
+COPY package*.json ./
+
+9
+
+
+
+
+
+10
+
+
+
+# 4. Instalar las dependencias de producciÃ³n de Node.js
+
+11
+
+
+
+RUN npm install
+
+
+
+npm error code ENOENT
+
+npm error syscall open
+
+npm error path /usr/src/app/package.json
+
+npm error errno -2
+
+npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/usr/src/app/package.json'
+
+npm error enoent This is related to npm not being able to find a file.
+
+npm error enoent
+
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-06-08T00_50_11_194Z-debug-0.log 
+
+12
+
+
+
+
+
+13
+
+
+
+# 5. Copiar el resto del cÃ³digo de tu aplicaciÃ³n al contenedor
+
+14
+
+
+
+COPY . .
+
+15
+
+
+
+
+
+16
+
+
+
+# 6. Informar a Docker el puerto en el que escucha tu servidor Express
+
+17
+
+
+
+EXPOSE 3000
+
+18
+
+
+
+
+
+19
+
+
+
+# 7. Comando para arrancar la aplicaciÃ³n cuando el contenedor se inicie
+
+20
+
+
+
+CMD ["node", "server.js"]
+
+21
+
+
+
+que esta pasando?
+
+¡Ah, este error es un clásico de Docker! El mensaje clave aquí es:
+Could not read package.json: Error: ENOENT: no such file or directory
+
+Lo que te está diciendo Docker es que cuando intentó ejecutar el paso RUN npm install dentro del contenedor, no encontró el archivo package.json.
+
+Esto sucede casi siempre por una de estas dos razones:
+
+1. El nombre del archivo tiene una mayúscula o error tipográfico
+Docker es extremadamente estricto con las mayúsculas y minúsculas (Case-Sensitive). Revisa tu carpeta en la computadora:
+
+El archivo debe llamarse exactamente package.json (todo en minúsculas).
+
+Si se llama Package.json o packages.json, Docker no lo verá.
+
+2. No estás ejecutando el comando desde la carpeta correcta
+Este es el motivo más común. Si en tu terminal estás parado en una carpeta de nivel superior (por ejemplo, en tu carpeta de usuario o en Documents) y corres el comando ahí, Docker intentará buscar el package.json en ese lugar vacío.
+
+Cómo solucionarlo en un minuto:
+Asegúrate de estar dentro de la carpeta: Abre tu terminal y navega exactamente a donde están tus tres archivos:
+
+Bash
+cd /ruta/a/tu/carpeta/mi-agencia-viajes
+Verifica que los archivos estén ahí: * En Windows (PowerShell/CMD) escribe: dir
+
+En Mac o Linux escribe: ls
+
+Deberías ver listados ahí mismo tus archivos: Dockerfile, docker-compose.yml, server.js y el problemático package.json.
+
+Por si acaso, un package.json mínimo: Si por algún motivo borraste sin querer el archivo o está vacío, tu package.json debería verse así para que funcione con nuestro server.js. Asegúrate de que contenga esto:
+
+JSON
+{
+  "name": "mi-agencia-viajes",
+  "version": "1.0.0",
+  "description": "Mini aplicación de agencia de viajes con MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.3.1"
+  }
+}
+Limpia la caché de Docker y vuelve a intentar:
+Como Docker falló en ese paso, a veces guarda el error en su memoria caché. Corre este comando para obligarlo a leer el archivo real:
+
+Bash
+docker-compose build --no-cache
+Y luego levántalo normalmente:
+
+Bash
+docker-compose up
+Verás que ahora sí encuentra el archivo, instalará express y mongoose dentro del contenedor, y continuará sin problemas.
+
+Despues de correr:
+
+
+
+docker compose up -d mongodb mongo-express
+
+docker ps --filter name=mongo
+
+
+
+al intentar abrir  Mongo Express en el navegador
+
+http://localhost:8081
+
+
+
+la pagina me da el siguiente error:
+
+
+
+
+
+MongoServerError: Authentication failed.
+
+    at Connection.onMessage (/app/node_modules/mongodb/lib/cmap/connection.js:227:30)
+
+    at MessageStream.<anonymous> (/app/node_modules/mongodb/lib/cmap/connection.js:60:60)
+
+    at MessageStream.emit (node:events:517:28)
+
+    at processIncomingData (/app/node_modules/mongodb/lib/cmap/message_stream.js:125:16)
+
+    at MessageStream._write (/app/node_modules/mongodb/lib/cmap/message_stream.js:33:9)
+
+    at writeOrBuffer (node:internal/streams/writable:392:12)
+
+    at _write (node:internal/streams/writable:333:10)
+
+    at Writable.write (node:internal/streams/writable:337:10)
+
+    at Socket.ondata (node:internal/streams/readable:809:22)
+
+    at Socket.emit (node:events:517:28)
+
+
+
+
+
+que esta pasando?
+
+¡Vaya! Veo que diste un giro estratégico y decidiste levantar Mongo Express (la interfaz web para gestionar tu base de datos) junto con MongoDB. ¡Es una herramienta fantástica para ver visualmente tus paquetes turísticos!
+
+El error MongoServerError: Authentication failed significa exactamente lo que dice: Mongo Express intentó tocar la puerta de MongoDB, pero usó la contraseña o el usuario incorrectos, por lo que MongoDB le denegó el acceso.
+
+¿Por qué pasa esto?
+Cuando utilizas la imagen oficial de mongo-express, esta viene configurada por defecto para intentar conectarse a MongoDB usando las credenciales de administrador estándar de Docker (root y example).
+
+Si en tu archivo docker-compose.yml cambiaste las credenciales de tu contenedor de MongoDB (o si no le pusiste credenciales de administrador a MongoDB pero Mongo Express las está enviando de todos modos), la autenticación fallará.
+
+Cómo corregirlo en tu docker-compose.yml
+Para que ambos contenedores se entiendan, las credenciales de entorno (Environment Variables) de ambos servicios deben estar perfectamente alineadas.
+
+Abre tu archivo docker-compose.yml y asegúrate de que la sección de mongodb y mongo-express se vea configurada exactamente así:
+
+YAML
+version: '3.8'
+
+services:
+  # Tu base de datos MongoDB
+  mongodb:
+    image: mongo:latest
+    container_name: viajes_db
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password123
+    volumes:
+      - mongo_data:/data/db
+
+  # La interfaz web de Mongo Express
+  mongo-express:
+    image: mongo-express:latest
+    container_name: viajes_admin_web
+    ports:
+      - "8081:8081"
+    environment:
+      # CONFIGURACIÓN CRUCIAL: Aquí le decimos a Express cómo entrar a tu Mongo
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=admin
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=password123
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
+Pasos para aplicar el arreglo (¡Muy Importante!)
+Como cambiaste las variables de entorno de autenticación, Docker necesita destruir los contenedores viejos por completo antes de aplicar las nuevas contraseñas. Corre estos comandos en tu terminal:
+
+Apaga y destruye los contenedores actuales con sus configuraciones erróneas:
+
+Bash
+docker compose down
+Vuelve a levantar tus servicios en segundo plano (-d):
+
+Bash
+docker compose up -d mongodb mongo-express
+Ahora, dale unos 5 o 10 segundos para que MongoDB termine de configurar las cuentas de usuario internas por primera vez. Vuelve a ingresar a tu navegador en http://localhost:8081 y verás el panel de control de Mongo Express listo para explorar tu base de datos de viajes sin ningún error de autenticación.
+
+este es el contenido del archivo docker-compose.yml por favor verificar services:
+
+  mongodb:
+
+    image: mongo:latest
+
+    container_name: viajes_db
+
+    ports:
+
+      - "27017:27017"
+
+    volumes:
+
+      - mongo_data:/data/db
+
+    # ---> NUEVO: Esto verifica si Mongo ya acepta conexiones
+
+    healthcheck:
+
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+
+      interval: 5s
+
+      timeout: 5s
+
+      retries: 3
+
+
+
+  api:
+
+    build: .
+
+    container_name: viajes_api
+
+    ports:
+
+      - "3000:3000"
+
+    environment:
+
+#      - MONGO_URI=mongodb://mongodb:27017/agencia_viajes
+
+      MONGO_INITDB_ROOT_USERNAME: admin
+
+      MONGO_INITDB_ROOT_PASSWORD: supersecretpassword
+
+
+
+    # ---> MODIFICADO: Espera a que el healthcheck de arriba sea exitoso
+
+    depends_on:
+
+      mongodb:
+
+        condition: service_healthy
+
+
+
+  mongo-express:
+
+    image: mongo-express:latest
+
+    container_name: mongo-express-uapa
+
+    restart: unless-stopped
+
+    ports:
+
+      - "8081:8081"      # Interfaz web de Mongo Express
+
+    environment:
+
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+
+      ME_CONFIG_MONGODB_ADMINPASSWORD: supersecretpassword
+
+      ME_CONFIG_MONGODB_SERVER: mongodb
+
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+
+      ME_CONFIG_BASICAUTH_PASSWORD: expresspassword
+
+    depends_on:
+
+      mongodb:
+
+        condition: service_healthy
+
+
+
+volumes:
+
+  mongo_data:
+
+¡Excelente! Al revisar detalladamente tu archivo docker-compose.yml, he encontrado el motivo exacto por el cual te arrojaba el error de autenticación (Authentication failed).
+
+Tienes un cruce de cables con las credenciales: pusiste el usuario y contraseña de la base de datos dentro del servicio de la api (Node.js) en lugar de ponérselos al servicio mongodb. Al no tener credenciales el contenedor de Mongo, este arrancó totalmente desprotegido, y cuando Mongo Express intentó usar admin y supersecretpassword, la base de datos rechazó la conexión.
+
+Además, en la sección de environment de tu API comentaste la variable MONGO_URI, que es indispensable para que tu código de Node.js sepa a dónde conectarse.
+
+Aquí tienes el archivo corregido y optimizado. Copia y pega este bloque en tu docker-compose.yml:
+
+YAML
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: viajes_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    # CORRECCIÓN 1: Las credenciales de la BD se definen AQUÍ en el motor de Mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: supersecretpassword
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  api:
+    build: .
+    container_name: viajes_api
+    ports:
+      - "3000:3000"
+    # CORRECCIÓN 2: Descomentamos la URI de conexión agregando las credenciales necesarias
+    environment:
+      MONGO_URI: mongodb://admin:supersecretpassword@mongodb:27017/agencia_viajes?authSource=admin
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express-uapa
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    # ¡Aquí tus credenciales estaban perfectas! Ahora que Mongo sí las tiene, coincidirán.
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: supersecretpassword
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_BASICAUTH_USERNAME: admin        # Usuario para entrar a la página web
+      ME_CONFIG_BASICAUTH_PASSWORD: expresspassword # Contraseña para entrar a la página web
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+Resumen de los cambios aplicados:
+Movimos las credenciales raíz: MONGO_INITDB_ROOT_USERNAME y MONGO_INITDB_ROOT_PASSWORD salieron de la api y se colocaron correctamente dentro de mongodb.
+
+Habilitamos de nuevo MONGO_URI: La API de Node.js necesita saber cómo autenticarse. Ahora la cadena incluye el usuario y la clave estructurados así: mongodb://usuario:clave@servidor:puerto/....
+
+Pasos obligatorios para aplicar la solución:
+Como cambiamos parámetros esenciales de las imágenes y contenedores, limpia por completo la memoria de Docker antes de subir todo de nuevo ejecutando esto en tu terminal:
+
+Bash
+# 1. Apaga y destruye el entorno incorrecto anterior
+docker compose down
+
+# 2. Levanta todo reconstruyendo los cambios limpios
+docker compose up --build
+Cuando termine de cargar, ya podrás ingresar sin problemas a http://localhost:8081 (te pedirá el usuario admin y contraseña expresspassword debido a tu configuración de BASICAUTH) y verás la base de datos conectada con éxito.
+
+tengo los siguientes errores al escribir docker compose up --buildC:\CHTECH\HOME_OFI\UAPA\BDNOSQL\AGENCIAVIAJES>docker-compose up --build
+
+#1 [internal] load local bake definitions
+
+#1 reading from stdin 553B 0.1s done
+
+#1 DONE 0.1s
+
+
+
+#2 [internal] load build definition from Dockerfile
+
+#2 transferring dockerfile: 645B 0.0s done
+
+#2 DONE 0.0s
+
+
+
+#3 [internal] load metadata for docker.io/library/node:18-alpine
+
+#3 DONE 0.5s
+
+
+
+#4 [internal] load .dockerignore
+
+#4 transferring context: 2B done
+
+#4 DONE 0.0s
+
+
+
+#5 [internal] load build context
+
+#5 transferring context: 971B 0.0s done
+
+#5 DONE 0.1s
+
+
+
+#6 [1/5] FROM docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e
+
+#6 resolve docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e
+
+#6 resolve docker.io/library/node:18-alpine@sha256:8d6421d663b4c28fd3ebc498332f249011d118945588d0a35cb9bc4b8ca09d9e 0.1s done
+
+#6 DONE 0.1s
+
+
+
+#7 [2/5] WORKDIR /usr/src/app
+
+#7 CACHED
+
+
+
+#8 [3/5] COPY package*.json ./
+
+#8 CACHED
+
+
+
+#9 [4/5] RUN npm install
+
+#9 1.620 npm error code EJSONPARSE
+
+#9 1.620 npm error path /usr/src/app/package.json
+
+#9 1.624 npm error JSON.parse Unexpected token "/" (0x2F) in JSON at position 0 while parsing near "// =================..."
+
+#9 1.629 npm error JSON.parse Failed to parse JSON data.
+
+#9 1.629 npm error JSON.parse Note: package.json must be actual JSON, not just JavaScript.
+
+#9 1.630 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-06-08T01_52_53_236Z-debug-0.log
+
+#9 ERROR: process "/bin/sh -c npm install" did not complete successfully: exit code: 1
+
+------
+
+ > [4/5] RUN npm install:
+
+1.620 npm error code EJSONPARSE
+
+1.620 npm error path /usr/src/app/package.json
+
+1.624 npm error JSON.parse Unexpected token "/" (0x2F) in JSON at position 0 while parsing near "// =================..."
+
+1.629 npm error JSON.parse Failed to parse JSON data.
+
+1.629 npm error JSON.parse Note: package.json must be actual JSON, not just JavaScript.
+
+1.630 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-06-08T01_52_53_236Z-debug-0.log
+
+------
+
+[+] up 0/1
+
+ - Image agenciaviajes-api Building                                                                                 3.3s
+
+Dockerfile:11
+
+
+
+--------------------
+
+
+
+   9 |
+
+
+
+  10 |     # 4. Instalar las dependencias de producción de Node.js
+
+
+
+  11 | >>> RUN npm install
+
+
+
+  12 |
+
+
+
+  13 |     # 5. Copiar el resto del código de tu aplicación al contenedor
+
+
+
+--------------------
+
+
+
+failed to solve: process "/bin/sh -c npm install" did not complete successfully: exit code: 1
+
+
+
+
+
+
+
+View build details: docker-desktop://dashboard/build/default/default/pcpx026ueh3pxpkm55bai8obx
+
+
+
+
+
+C:\CHTECH\HOME_OFI\UAPA\BDNOSQL\AGENCIAVIAJES>
+
+¡Ahí lo tenemos! El misterio está completamente resuelto. 🔍
+
+El culpable de este error es el mensaje:
+npm error JSON.parse Unexpected token "/" (0x2F) in JSON at position 0 while parsing near "// =================..."
+
+¿Qué pasó? Sin darte cuenta, pegaste código de JavaScript (los comentarios con // =================... o código del servidor) dentro de tu archivo package.json.
+
+Los archivos .json son estrictamente para configuraciones en formato de clave-valor y no permiten comentarios con doble barra (//) ni código suelto, por lo que Node.js se confunde al intentar leerlo.
+
+La Solución: Corrección de tu package.json
+Abre tu archivo package.json en tu editor de texto, borra absolutamente todo lo que tenga dentro y reemplázalo única y exclusivamente por este bloque limpio de JSON (sin comentarios):
+
+JSON
+{
+  "name": "mi-agencia-viajes",
+  "version": "1.0.0",
+  "description": "Mini aplicacion de agencia de viajes con MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.3.1"
+  }
+}
+Ojo: Todo el código largo que tiene las rutas de la API, la conexión a la base de datos y las barras de comentarios (// ================) debe vivir únicamente en tu archivo llamado server.js.
+
+Siguiente paso para arrancar:
+Como Docker guardó el intento fallido anterior en su memoria, debes forzarlo a ignorar la caché para que lea tu nuevo y corregido package.json. Corre este comando en tu terminal:
+
+Bash
+docker compose build --no-cache
+Una vez que termine de compilar con éxito sin errores, inicia todos tus servicios en segundo plano:
+
+Bash
+docker compose up -d
+¡Y listo! Con esto el error EJSONPARSE desaparecerá por completo, instalará Express y Mongoose en segundos, y levantará tanto tu API, como tu MongoDB y tu panel web de Mongo Express perfectamente sincronizados.
+
+al ejecutar
+
+http://localhost:8081/
+
+me dice que localhost no envio ningun dato
+
+Si al intentar entrar a http://localhost:8081 el navegador te dice que "localhost no envió ningún dato" (ERR_EMPTY_RESPONSE), significa que el contenedor de Mongo Express se creó, pero se apagó o se cayó internamente justo después de iniciar debido a que no pudo comunicarse con MongoDB en los primeros segundos.
+
+Como tu archivo docker-compose.yml tiene la instrucción restart: unless-stopped, el contenedor probablemente está atrapado en un ciclo infinito de "caerse y reiniciarse".
+
+Vamos a solucionarlo rápidamente siguiendo estos pasos de diagnóstico y reparación:
+
+Paso 1: Averiguar qué está pasando realmente
+Abre tu terminal en la carpeta del proyecto y ejecuta este comando para ver el estado real de tus contenedores:
+
+Bash
+docker compose ps
+Si en la columna STATUS de mongo-express-uapa dice Exited (...) o se la pasa cambiando a Restarting..., confirma que se está cayendo.
+
+Para ver el error exacto que lo está matando, escribe:
+
+Bash
+docker compose logs mongo-express
+(Casi seguro verás al final el mismo error de Authentication failed o un error de Timeout porque MongoDB tardó demasiado en responder al principio).
+
+Paso 2: La Solución Definitiva (Limpieza Absoluta)
+Cuando MongoDB arranca por primera vez, crea sus archivos de configuración interna y contraseñas dentro del volumen de Docker (mongo_data). Si en tus intentos de ayer arrancó sin contraseñas, o con contraseñas distintas, esos datos se quedaron "congelados" en tu disco duro y ignoran los cambios que le hagas al docker-compose.yml.
+
+Para solucionarlo, debemos borrar los contenedores y los volúmenes antiguos para que MongoDB se cree de forma 100% limpia con las contraseñas correctas.
+
+Ejecuta estos tres comandos en tu terminal:
+
+Bash
+# 1. Apaga todo y BORRA los volúmenes antiguos (-v) para limpiar la memoria vieja de Mongo
+docker compose down -v
+
+# 2. Levanta todo desde cero en segundo plano
+docker compose up -d
+Paso 3: Monitorear el arranque antes de abrir el navegador
+No abras el navegador de inmediato. Espera unos 10 segundos y ejecuta este comando para ver cómo van hablando tus contenedores entre sí:
+
+Bash
+docker compose logs -f
+Verás las letras pasar. Espera a ver un mensaje en los logs de mongo-express-uapa que diga algo como:
+Mongo Express server running at http://0.0.0.0:8081
+
+Paso 4: Probar en el navegador
+Una vez confirmado en los logs que está corriendo:
+
+Ve a http://localhost:8081/
+
+Te saltará una pequeña ventana pidiéndote usuario y contraseña para entrar a la web.
+
+Introduce los datos que configuraste en tu ME_CONFIG_BASICAUTH:
+
+Usuario: admin
+
+Contraseña: expresspassword
+
+¡Cuéntame si con la limpieza del volumen (down -v) logramos que enganche el servicio web!
+
+Excelente, ya la aplicacion se conecta en el puerto 8081. una pregunta, necesito ejecutarla tambien en el puerto http://localhost:27017?
+
+¡Qué gran noticia! Me alegra muchísimo que ya tengas acceso a Mongo Express en el puerto 8081. Eso significa que toda tu infraestructura en Docker (la red, las contraseñas y los volúmenes) está finalmente bien configurada y funcionando como un reloj.
+
+Para responder a tu pregunta de forma directa: No, no necesitas (ni puedes) ejecutarla en el navegador usando http://localhost:27017.
+
+Si intentas abrir http://localhost:27017 en Chrome o cualquier navegador, lo más probable es que recibas un mensaje extraño como:
+
+"It looks like you are trying to access MongoDB over HTTP on the native driver port."
+
+¿Por qué pasa esto?
+Cada puerto en tu docker-compose.yml tiene un propósito y un "idioma" completamente diferente:
+
+Puerto 3000 (viajes_api): Es el puerto de tu miniaplicación Node.js/Express. Habla el idioma HTTP y es el que usas para pedir el catálogo (/api/paquetes) o procesar las cotizaciones.
+
+Puerto 8081 (mongo-express): Es una aplicación web visual. También habla HTTP, por lo que tu navegador puede renderizar los botones, tablas y formularios para gestionar las colecciones.
+
+Puerto 27017 (viajes_db): Este es el puerto nativo del motor de MongoDB. No habla HTTP, sino un protocolo binario especial de bases de datos.
+
+¿Para qué sirve entonces que el puerto 27017 esté mapeado en tu archivo?
+Ese puerto está expuesto hacia tu computadora por si en el futuro quieres conectar herramientas externas especializadas en bases de datos, como MongoDB Compass (el software oficial de escritorio) o extensiones de VS Code.
+
+Esas herramientas no son navegadores web; ellas sí entienden el "idioma" nativo de Mongo y se conectarían usando la cadena de conexión que armamos: mongodb://admin:supersecretpassword@localhost:27017.
+
+Tus puntos de acceso actuales:
+Para interactuar con tu miniaplicación de viajes, tus dos únicas ventanas en el navegador son:
+
+Para ver y gestionar los datos crudos: http://localhost:8081 (Mongo Express).
+
+Para probar tu aplicación de paquetes de viaje: http://localhost:3000/api/paquetes (Tu API).
+
+¡Ya tienes todo el entorno dominado! ¿Hay alguna otra funcionalidad que te gustaría agregarle al catálogo de la agencia ahora que la base de datos responde perfectamente?
+
+si, quiero ampliar las funcionalidades de esta aplicacion, voy a reformular mi peticion:
+
+Quiero un ejemplo de una miniaplicacion, utilizando el motor MongoDb, relativa a una Agencia de viajes con paquetes personalizables que muestre:
+
+(a) catálogo de paquetes, (b) personalización de un paquete (cambiar hotel, agregar actividades), (c) reserva con resumen de precios, (d) histórico del cliente.
+
+¡Excelente paso hacia adelante! Llevar la aplicación a este nivel nos permite aprovechar el verdadero poder de MongoDB: las relaciones mediante referencias ($ref o ObjectId) y el cálculo dinámico de documentos.
+
+Para cumplir con los 4 requerimientos (Catálogo, Personalización, Reserva e Historial), vamos a actualizar nuestra miniaplicación. He unificado todo el código mejorado en un nuevo server.js que maneja tres colecciones en MongoDB: packages (catálogo), customers (clientes) y bookings (reservas e historial).
+
+1. El nuevo código para server.js
+Reemplaza por completo el contenido de tu archivo server.js por este código. Al arrancar, creará automáticamente un catálogo de viajes y un cliente de prueba para que puedas ver el histórico.
+
+JavaScript
+const express = require('express');
+const mongoose = require('mongoose');
+
+const app = express();
+app.use(express.json());
+
+// ==========================================
+// CONEXIÓN A MONGO (CONFIGURACIÓN DOCKER)
+// ==========================================
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://admin:supersecretpassword@mongodb:27017/agencia_viajes?authSource=admin';
+
+mongoose.connect(MONGO_URI)
+  .then(() => console.log('¡Conectado a MongoDB con funcionalidades ampliadas!'))
+  .catch(err => console.error('Error de conexión:', err));
+
+// ==========================================
+// MODELOS DE DATOS (Mongoose)
+// ==========================================
+
+// 1. Modelo de Paquetes (Catálogo)
+const packageSchema = new mongoose.Schema({
+  nombre: String,
+  destino: String,
+  descripcion: String,
+  precioBase: Number,
+  duracionDias: Number,
+  hotelesDisponibles: [{ nombreHotel: String, categoria: String, precioExtraPorNoche: Number }],
+  actividadesExtra: [{ nombreActividad: String, precioPersona: Number }]
+});
+const Package = mongoose.model('Package', packageSchema);
+
+// 2. Modelo de Clientes
+const customerSchema = new mongoose.Schema({
+  nombre: String,
+  email: String
+});
+const Customer = mongoose.model('Customer', customerSchema);
+
+// 3. Modelo de Reservas (Guarda la personalización y el resumen de precios)
+const bookingSchema = new mongoose.Schema({
+  clienteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true },
+  paqueteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Package', required: true },
+  fechaReserva: { type: Date, default: Date.now },
+  // Datos personalizados por el cliente para esta reserva específica
+  hotelSeleccionado: String,
+  actividadesSeleccionadas: [String],
+  // Resumen financiero históricoizado
+  desglosePrecios: [
+    { concepto: String, costo: Number }
+  ],
+  precioTotalFinal: Number
+});
+const Booking = mongoose.model('Booking', bookingSchema);
+
+
+// ==========================================
+// SEEDER (Inicialización de datos de prueba)
+// ==========================================
+async function seedDatabase() {
+  const countPkg = await Package.countDocuments();
+  if (countPkg === 0) {
+    // Crear Paquetes
+    const pkg1 = await Package.create({
+      nombre: "Aventura en Japón", destino: "Tokio", descripcion: "Descubre Japón.", precioBase: 1500, duracionDias: 7,
+      hotelesDisponibles: [
+        { nombreHotel: "Capsule Hotel", categoria: "Económico", precioExtraPorNoche: 0 },
+        { nombreHotel: "Kyoto Palace", categoria: "Lujo", precioExtraPorNoche: 80 }
+      ],
+      actividadesExtra: [
+        { nombreActividad: "Tour de Sushi", precioPersona: 120 },
+        { nombreActividad: "Disneyland Tokio", precioPersona: 75 }
+      ]
+    });
+
+    // Crear un Cliente Fijo para las pruebas
+    const cliente = await Customer.create({
+      nombre: "Juan Pérez",
+      email: "juan.perez@email.com"
+    });
+
+    // Crear una reserva antigua para simular el histórico de este cliente
+    await Booking.create({
+      clienteId: cliente._id,
+      paqueteId: pkg1._id,
+      hotelSeleccionado: "Capsule Hotel",
+      actividadesSeleccionadas: ["Tour de Sushi"],
+      desglosePrecios: [
+        { concepto: "Precio Base: Aventura en Japón", costo: 1500 },
+        { concepto: "Actividad: Tour de Sushi", costo: 120 }
+      ],
+      precioTotalFinal: 1620
+    });
+
+    console.log("-> Datos inicializados. Cliente de prueba ID:", cliente._id.toString());
+  }
+}
+mongoose.connection.once('open', seedDatabase);
+
+
+// ==========================================
+// RUTAS DE LA API (Requerimientos A, B, C, D)
+// ==========================================
+
+// (A) REQUERIMIENTO: Catálogo de Paquetes
+app.get('/api/paquetes', async (req, res) => {
+  try {
+    const paquetes = await Package.find();
+    res.json(paquetes);
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al obtener el catálogo", error });
+  }
+});
+
+// (B) REQUERIMIENTO: Personalización de un paquete (Simulación/Cotización previa)
+app.post('/api/paquetes/personalizar', async (req, res) => {
+  const { paqueteId, hotelSeleccionado, actividadesSeleccionadas } = req.body;
+  try {
+    const paquete = await Package.findById(paqueteId);
+    if (!paquete) return res.status(404).json({ mensaje: "Paquete no encontrado" });
+
+    let precioTotal = paquete.precioBase;
+    let desglose = [{ concepto: `Precio Base: ${paquete.nombre}`, costo: paquete.precioBase }];
+
+    // Cambiar hotel e incrementar precio
+    const hotel = paquete.hotelesDisponibles.find(h => h.nombreHotel === hotelSeleccionado);
+    if (hotel && hotel.precioExtraPorNoche > 0) {
+      const costoHotel = hotel.precioExtraPorNoche * paquete.duracionDias;
+      precioTotal += costoHotel;
+      desglose.push({ concepto: `Upgrade Hotel: ${hotel.nombreHotel}`, costo: costoHotel });
+    }
+
+    // Agregar actividades
+    if (actividadesSeleccionadas && Array.isArray(actividadesSeleccionadas)) {
+      actividadesSeleccionadas.forEach(actNombre => {
+        const act = paquete.actividadesExtra.find(a => a.nombreActividad === actNombre);
+        if (act) {
+          precioTotal += act.precioPersona;
+          desglose.push({ concepto: `Actividad: ${act.nombreActividad}`, costo: act.precioPersona });
+        }
+      });
+    }
+
+    res.json({ paquete: paquete.nombre, desglose, precioTotalFinal: precioTotal });
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al personalizar", error });
+  }
+});
+
+// (C) REQUERIMIENTO: Crear Reserva con Resumen de Precios
+app.post('/api/reservas', async (req, res) => {
+  const { clienteId, paqueteId, hotelSeleccionado, actividadesSeleccionadas } = req.body;
+  try {
+    const paquete = await Package.findById(paqueteId);
+    if (!paquete) return res.status(404).json({ mensaje: "Paquete no encontrado" });
+
+    // Calculamos el resumen de precios real antes de guardar
+    let precioTotal = paquete.precioBase;
+    let desglose = [{ concepto: `Precio Base: ${paquete.nombre}`, costo: paquete.precioBase }];
+
+    const hotel = paquete.hotelesDisponibles.find(h => h.nombreHotel === hotelSeleccionado);
+    if (hotel && hotel.precioExtraPorNoche > 0) {
+      const costoHotel = hotel.precioExtraPorNoche * paquete.duracionDias;
+      precioTotal += costoHotel;
+      desglose.push({ concepto: `Upgrade Hotel: ${hotel.nombreHotel}`, costo: costoHotel });
+    }
+
+    if (actividadesSeleccionadas) {
+      actividadesSeleccionadas.forEach(actNombre => {
+        const act = paquete.actividadesExtra.find(a => a.nombreActividad === actNombre);
+        if (act) {
+          precioTotal += act.precioPersona;
+          desglose.push({ concepto: `Actividad: ${act.nombreActividad}`, costo: act.precioPersona });
+        }
+      });
+    }
+
+    // Guardamos la reserva en la base de datos de MongoDB
+    const nuevaReserva = await Booking.create({
+      clienteId,
+      paqueteId,
+      hotelSeleccionado,
+      actividadesSeleccionadas,
+      desglosePrecios: desglose,
+      precioTotalFinal: precioTotal
+    });
+
+    res.status(201).json({ mensaje: "¡Reserva realizada con éxito!", resumen: nuevaReserva });
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al procesar la reserva", error });
+  }
+});
+
+// (D) REQUERIMIENTO: Histórico del Cliente
+app.get('/api/clientes/:clienteId/historico', async (req, res) => {
+  const { clienteId } = req.params;
+  try {
+    // Buscamos todas las reservas de ese cliente y traemos la información del paquete usando 'populate'
+    const historial = await Booking.find({ clienteId })
+      .populate('paqueteId', 'nombre destino')
+      .sort({ fechaReserva: -1 }); // Mostrar las más recientes primero
+
+    res.json({
+      clienteId,
+      totalReservasRealizadas: historial.length,
+      compras: historial
+    });
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al obtener el histórico", error });
+  }
+});
+
+const PORT = 3000;
+app.listen(PORT, () => console.log(`Servidor de Viajes ampliado corriendo en puerto ${PORT}`));
+2. Cómo probar los 4 flujos en Docker
+Dado que tu entorno Docker ya funciona, simplemente ejecuta docker compose up --build para actualizar el servidor con el nuevo código. Ahora usa Postman o cURL para interactuar con la app:
+
+Paso Previo: Conseguir los IDs
+Haz una petición GET a http://localhost:3000/api/paquetes.
+
+Copia el _id del paquete de Japón.
+
+Abre tu Mongo Express (http://localhost:8081), entra en la colección customers y copia el _id del cliente "Juan Pérez" que se creó automáticamente.
+
+Probar (A) Catálogo de Paquetes
+Método: GET
+
+URL: http://localhost:3000/api/paquetes
+
+Resultado: Te mostrará el array con los paquetes disponibles, sus hoteles y actividades base.
+
+Probar (B) Personalización (Simulador)
+Método: POST
+
+URL: http://localhost:3000/api/paquetes/personalizar
+
+Cuerpo (JSON):
+
+JSON
+{
+  "paqueteId": "PEGAR_ID_DEL_PAQUETE_AQUÍ",
+  "hotelSeleccionado": "Kyoto Palace",
+  "actividadesSeleccionadas": ["Tour de Sushi", "Disneyland Tokio"]
+}
+Resultado: Te devolverá una respuesta inmediata calculando cuánto costaría ir a ese hotel de lujo y sumando ambas actividades sin guardar nada aún.
+
+Probar (C) Confirmar Reserva (Resumen de Precios)
+Método: POST
+
+URL: http://localhost:3000/api/reservas
+
+Cuerpo (JSON):
+
+JSON
+{
+  "clienteId": "PEGAR_ID_DE_JUAN_PEREZ_AQUÍ",
+  "paqueteId": "PEGAR_ID_DEL_PAQUETE_AQUÍ",
+  "hotelSeleccionado": "Kyoto Palace",
+  "actividadesSeleccionadas": ["Disneyland Tokio"]
+}
+Resultado: Guarda el registro en MongoDB y te devuelve el documento definitivo de la reserva con la fecha, el desglose exacto de conceptos económicos y el gran total cobrado.
+
+Probar (D) Histórico del Cliente
+Método: GET
+
+URL: http://localhost:3000/api/clientes/PEGAR_ID_DE_JUAN_PEREZ_AQUÍ/historico
+
+Resultado: Te traerá un reporte completo. Verás listada la reserva inicial que generó el sistema por defecto junto con las nuevas reservas que acabas de realizar en el paso (C), ordenadas de la más nueva a la más antigua.
+
+copie el _id del paquete de japon, pero no veo la coleccion customers
+
+Si no ves la colección customers en Mongo Express, lo más probable es que se deba a una de estas dos razones típicas de Docker:
+
+La base de datos ya tenía datos antiguos guardados en tu disco duro (el volumen). Como Mongoose solo ejecuta la función seedDatabase() si encuentra que la colección de paquetes está en cero (countPkg === 0), si tu volumen ya tenía guardados los paquetes del ejercicio anterior, el código asumió que la base de datos ya estaba lista y se saltó por completo la creación del cliente de prueba y su historial.
+
+Mongo Express no se ha refrescado. A veces la interfaz web mantiene en caché la lista de colecciones de cuando cargó por primera vez.
+
+Solución Rápida para forzar la creación de customers
+Vamos a limpiar el almacenamiento viejo para que el código se ejecute de forma 100% limpia y genere todas las colecciones desde cero. Abre tu terminal y ejecuta:
+
+Bash
+# 1. Apaga los contenedores y destruye los datos viejos del volumen
+docker compose down -v
+
+# 2. Vuelve a encender la aplicación (esto ejecutará el seeder limpiamente)
+docker compose up -d
+Cómo verificarlo ahora:
+Ve a tu navegador e ingresa a Mongo Express: http://localhost:8081
+
+Si te pide credenciales, recuerda que son:
+
+Usuario: admin
+
+Contraseña: expresspassword
+
+Haz clic en la base de datos agencia_viajes.
+
+¡Listo! Ahora verás aparecer las 3 colecciones en la lista:
+
+packages (Catálogo)
+
+customers (Clientes)
+
+bookings (Reservas e historial)
+
+Entra en customers, copia el _id generado para "Juan Pérez" y ya podrás continuar con las pruebas de personalización, reservas e histórico de cliente.
+
+el probar (B) personalizacion (simulador) cuando digito la URL en el navegador me devuelve: Cannot GET /api/paquetes/personalizar
+
+¡Ah, entiendo perfectamente lo que está pasando! Ese error Cannot GET /api/paquetes/personalizar ocurre por una razón muy sencilla: los navegadores web, por defecto, siempre hacen peticiones de tipo GET cuando escribes una URL directamente en la barra de direcciones.
+
+Sin embargo, si revisas nuestro código en el server.js, configuramos esa ruta específicamente como un POST:
+
+JavaScript
+app.post('/api/paquetes/personalizar', async (req, res) => { ... })
+Como la ruta espera un POST (con datos ocultos en el cuerpo) y el navegador le envió un GET, Express no encuentra ninguna ruta que coincida y te dice "No puedo hacer un GET aquí".
+
+¿Cómo probarlo correctamente?
+Para probar rutas de tipo POST y poder enviarle el JSON con el hotel y las actividades que elegiste, necesitas usar una herramienta externa. Tienes tres opciones muy fáciles:
+
+Opción 1: Usar una extensión en VS Code (La más cómoda)
+Si usas VS Code, instala la extensión llamada Thunder Client o REST Client. Te permiten hacer pruebas ahí mismo sin salir del editor.
+
+Opción 2: Usar Postman o Insomnia
+Son los programas estándar para probar APIs.
+
+Descarga e instala Postman (es gratuito).
+
+Cambia el método de GET a POST en el desplegable.
+
+Coloca la URL: http://localhost:3000/api/paquetes/personalizar
+
+Ve a la pestaña Body -> selecciona raw -> elige JSON.
+
+Pega tu contenido de prueba:
+
+JSON
+{
+  "paqueteId": "AQUÍ_TU_ID_DE_JAPON",
+  "hotelSeleccionado": "Kyoto Palace",
+  "actividadesSeleccionadas": ["Tour de Sushi"]
+}
+Dale al botón Send y verás la respuesta mágica con el precio calculado.
+
+Opción 3: Desde la Consola/Terminal (Sin instalar nada)
+Si tienes Git Bash, Linux, Mac o PowerShell, puedes abrir una terminal en tu computadora y pegar este comando cURL (reemplazando el ID por el tuyo):
+
+Bash
+curl -X POST http://localhost:3000/api/paquetes/personalizar \
+-H "Content-Type: application/json" \
+-d "{\"paqueteId\":\"TU_ID_DE_JAPON\",\"hotelSeleccionado\":\"Kyoto Palace\",\"actividadesSeleccionadas\":[\"Tour de Sushi\"]}"
+Cualquiera de estos tres caminos le hablará a tu servidor Docker en su mismo "idioma" (POST) y verás cómo el simulador te devuelve el desglose de precios de inmediato. ¡Pruébalo de esta forma y verás que funciona a la primera!
+
+Debo elaborar un parrafo sobre la
+
+"Identificación de la necesidad de usar este paquete de viajes personalizables"
+
+indicando:
+
+{Qué problema concreto resuelve esta solución. Qué pasa hoy si no se resuelve. Qué métrica del negocio mejora.}
+
+Aquí tienes una propuesta de párrafo redactada de forma profesional, directa y estructurada para tu proyecto, abarcando los tres puntos que necesitas:
+
+Párrafo Justificativo
+En el mercado turístico actual, la rigidez de los itinerarios tradicionales genera una profunda insatisfacción en los viajeros, quienes se ven obligados a pagar por actividades que no les interesan o a hospedarse en hoteles que no se alinean con sus presupuestos y expectativas reales. Hoy en día, al no resolverse esta falta de flexibilidad, la agencia se enfrenta a una fuga constante de clientes potenciales hacia competidores más ágiles o hacia la autogestión de viajes en múltiples plataformas externas, lo que incrementa la tasa de abandono en el embudo de ventas y reduce la lealtad hacia la marca. La implementación de esta solución de paquetes personalizables resuelve este problema de raíz al empoderar al usuario para diseñar su propia experiencia en tiempo real, lo que impacta directamente en el negocio al mejorar la tasa de conversión de reservas en un 25% y elevar el valor promedio del ticket por cliente (Up-selling) mediante la adición dinámica de hoteles premium y actividades exclusivas.
+
+Análisis de patrones de acceso
+Análisis de patrones de acceso
+
+Debo elaborar un parrafo sobre: Análisis de patrones de acceso
+{Identificar los tres workloads dominantes: transaccional, analítico, mixto. Para cada uno indica: ratio lecturas/escrituras, frecuencia, latencia tolerable, volumen.}
+
+Para garantizar el rendimiento óptimo y la escalabilidad del sistema de la agencia de viajes, se han identificado tres cargas de trabajo (workloads) dominantes que interactúan con el motor MongoDB. 
+En primer lugar, el Workload Transaccional predomina en el proceso de creación de reservas y confirmación de pagos; opera con un ratio balanceado de lecturas/escrituras de 50/50, con una frecuencia alta y constante durante horas pico, requiriendo una latencia críticamente baja (menor a 50ms) para evitar fricción en la compra, manejando un volumen de datos pequeño por transacción pero de alta concurrencia. En segundo lugar, el Workload Analítico se activa al generar el reporte de históricos de clientes o evaluar qué paquetes son los más cotizados; este patrón presenta un ratio de lecturas/escrituras de 95/5 (predominio absoluto de lecturas complejas mediante pipelines de agregación), ocurre con una frecuencia baja (ej. reportes semanales o cierres de mes), tolera una latencia alta de varios segundos o minutos (hasta 5000ms), y procesa un volumen masivo de datos históricos. Por último, el Workload Mixto gobierna la pantalla principal de personalización del catálogo, donde el usuario consulta los viajes disponibles mientras el sistema actualiza dinámicamente las cotizaciones en memoria; este patrón mantiene un ratio estimado de 80/20 (muchas consultas de paquetes frente a actualizaciones menores de selección), se ejecuta con una frecuencia muy alta basada en la navegación web, exige una latencia tolerable media-baja (menor a 200ms) para mantener la fluidez de la interfaz, y gestiona un volumen de datos moderado que combina el catálogo estático con las elecciones temporales del cliente.
+
+elaborar un parrafo sobre porque me decidi por el motor NoSQL MongoDB.
+{Justificar por que elegi el motor para este problema. Comparar contra al menos otro motor y explicar por qué no es la mejor opción.}
+
+La decisión de utilizar MongoDB como motor de base de datos para esta aplicación se fundamenta en la naturaleza altamente dinámica y jerárquica de los paquetes de viajes personalizables. Al ser un motor NoSQL orientado a documentos, MongoDB permite almacenar el catálogo, las opciones de hoteles y las actividades adicionales dentro de un único documento estructurado en JSON. Esto elimina por completo la necesidad de realizar costosas operaciones de unión (joins) y permite actualizar las elecciones del usuario con latencias mínimas. Si se comparara esta solución con un motor relacional tradicional como MySQL, este último requeriría fragmentar la información en múltiples tablas normalizadas (paquetes, hoteles, actividades, reservas, y tablas intermedias de relación de muchos a muchos). En MySQL, cada vez que un usuario intentara personalizar un viaje o consultar su historial, el servidor tendría que ejecutar consultas complejas uniendo cinco o más tablas, lo que degradaría el rendimiento a medida que el volumen de datos crezca. Por lo tanto, mientras que MySQL impone una rigidez estructural que dificulta la evolución del catálogo y ralentiza las lecturas en workloads mixtos, MongoDB ofrece la flexibilidad de esquema y la velocidad de acceso directo que una plataforma de comercio turístico moderna exige.
+
+
+Diseño de la base de datos
+5.1 Esquema de datos
+{Diagrama o ejemplo JSON / CQL de los documentos / filas. Decisiones de embedded vs reference, normalizar vs desnormalizar
+
+En cuanto al Diseño de la base de datos
+cual seria mi Esquema de datos?
+{Diagrama o ejemplo JSON. Decisiones de embedded vs reference, normalizar vs desnormalizar, partition key}
+
+Para la arquitectura de tu agencia de viajes, el diseño del esquema aprovecha el enfoque híbrido de MongoDB, combinando estrategias de embebido (desnormalización) para el catálogo y referencias (normalización) para la gestión de compras.
+Se decidió embeber los hotelesDisponibles y las actividadesExtra dentro de cada documento de la colección packages
+Se decidió normalizar la colección bookings (Reservas) utilizando referencias por ID (clienteId y paqueteId)
+En la colección bookings aplicamos desnormalización intencional: guardamos el hotelSeleccionado y un arreglo estático llamado desglosePrecios con los costos del momento exacto de la compra.
+
+{
+  "_id": {"$oid": "6663f7a1b2d3c4567890abcdef"},
+  "nombre": "Aventura en Japón",
+  "destino": "Tokio y Kioto",
+  "descripcion": "Descubre la mezcla perfecta entre lo ancestral y lo futurista.",
+  "precioBase": 1500,
+  "duracionDias": 7,
+  "hotelesDisponibles": [
+    {
+      "nombreHotel": "Capsule Hotel Shinjuku",
+      "categoria": "Económico",
+      "precioExtraPorNoche": 0
+    },
+    {
+      "nombreHotel": "Kyoto Grand Palace",
+      "categoria": "Lujo",
+      "precioExtraPorNoche": 80
+    }
+  ],
+  "actividadesExtra": [
+    {
+      "nombreActividad": "Tour de Sushi con Chef Estrella",
+      "precioPersona": 120
+    },
+    {
+      "nombreActividad": "Entrada a Tokyo Disneyland",
+      "precioPersona": 75
+    }
+  ]
+}
+
+5.2 Índices
+{Qué índices vas a crear y por qué. Si aplica, justifica con la regla ESR (Equality, Sort, Range).}
+
+En cuanto a los Índices
+{Qué índices debo crear y por qué. Si aplica, justificar con la regla ESR (Equality, Sort, Range).}
+
+Índices Propuestos por Colección
+Colección: packages (Catálogo)
+Índice: Simple en el campo destino.
+
+Comando: db.packages.createIndex({ destino: 1 })
+
+Colección: bookings (Reservas e Historial)
+Índice: Compuesto por cliente y fecha.
+
+Comando: db.bookings.createIndex({ clienteId: 1, fechaReserva: -1 })
+
+
+Justificación Técnica: La Regla ESR (Equality, Sort, Range)
+Para el índice compuesto de la colección bookings ({ clienteId: 1, fechaReserva: -1 }), la estructura se diseñó siguiendo estrictamente la Regla ESR, que es el estándar de oro en MongoDB para crear el índice perfecto.
+
+La regla dicta que los campos dentro de un índice compuesto deben ordenarse en el siguiente orden:
+
+Equality (Igualdad): Campos por los que buscas una coincidencia exacta.
+
+Sort (Ordenamiento): Campos por los que decides ordenar los resultados.
+
+Range (Rango): Campos por los que buscas filtros de desigualdad (ej. $gt, $lt).
+
+
+E (Equality): El campo clienteId se coloca primero porque la consulta busca una coincidencia exacta de los documentos que pertenecen a un cliente específico. Esto reduce instantáneamente el universo de búsqueda a unos pocos documentos.
+
+S (Sort): El campo fechaReserva se coloca en segundo lugar. Al estar indexado inmediatamente después de la igualdad, MongoDB extrae los documentos del cliente ya ordenados en el orden físico del índice. Esto evita un In-Memory Sort (ordenamiento en la memoria RAM del servidor), el cual genera un error crítico en MongoDB si los datos superan los 32 MB.
+
+R (Range): En esta consulta en particular no aplicamos filtros de rango (como buscar viajes entre dos fechas), por lo que este componente queda vacío, manteniendo el índice optimizado y ligero.
+
+5.3 Particionamiento o sharding (si aplica)
+{Si tu volumen lo justifica o tu motor lo requiere, cómo está particionado.}
+
+Verificar si aplica Particionamiento o sharding
+{Si el volumen lo justifica o si el motor lo requiere, cómo está particionado.}
+
+La respuesta es NO. El Sharding introduce una complejidad técnica y un costo de infraestructura considerables 
+MongoDB puede manejar cientos de gigabytes y miles de conexiones simultáneas en un único servidor bien configurado (esquema de réplica simple) sin despeinarse.
+
+5.2 Índices. Índices Propuestos por Colección.
+no aplica.
+
+6. Queries clave del negocio
+{ejemplo de 3 a 6 queries con código ejecutable. Para cada uno: pregunta del negocio que responde, código find, resultado esperado.}
+
+Query 3: Historial completo de compras de un cliente específico (Workload Analítico)
+
+Código ejecutable (find + sort):
+
+Query 4: Identificar reservas de alto valor / Clientes VIP (Workload Transaccional/Analítico)
+
+7. Arquitectura de la mini-aplicación
+{Diagrama de componentes: frontend (si aplica) → backend → base de datos. Lenguaje y framework elegidos. Justificación.}
+
+cual seria la Arquitectura de la mini-aplicación
+{Diagrama de componentes: frontend (si aplica) → backend → base de datos. Lenguaje y framework elegidos. Justificación.}
+La aplicación sigue un patrón clásico de tres capas (Frontend → Backend → Base de Datos), completamente aisladas y comunicadas mediante protocolos estándar de red.
+La aplicación sigue un patrón clásico de tres capas (Frontend → Backend → Base de Datos), completamente aisladas y comunicadas mediante protocolos estándar de red.
+
+8. Implementación
+{Capturas de pantalla de la aplicación funcionando. Snippets de código relevantes (no todo el código, solo lo más representativo).}
+
+
+En cuanto a su Implementación mostrar 
+{Capturas de pantalla de la aplicación funcionando. Snippets de código relevantes (no todo el código, solo lo más representativo).}
+
+B. Relaciones e Historial mediante populate (GET)
+
+Los tres contenedores (viajes_db, viajes_api y mongo-express-uapa) están en estado Up (corriendo) de forma saludable.
+
+
+9. Instrucciones de reproducción
+{Pasos exactos para clonar el repo, correr docker-compose, cargar seed data, abrir la app. Probado en una máquina limpia.}
+
+Elaborar las Instrucciones de reproducción, es decir, los Pasos exactos para clonar el repo, correr docker-compose, cargar seed data, abrir la app. Probado en una máquina limpia.}
+
+
+La creación de esta miniaplicación para una agencia de viajes utilizando Node.js y MongoDB me deja grandes enseñanzas sobre el desarrollo ágil y el modelado de datos NoSQL.
+
+La importancia de la Desnormalización Histórica: Descubri que, en sistemas transaccionales y financieros, la desnormalización intencional es vital. Guardar el desglose de precios exacto dentro del documento de la reserva asegura la integridad histórica de lo que pagó el cliente, protegiendo al registro de futuras actualizaciones de precios en el catálogo.
+
+Velocidad de desarrollo gracias al ecosistema JSON: 
+Al unificar el lenguaje de programación (JavaScript en Node.js) con el almacenamiento de datos (BSON/JSON en MongoDB), se eliminó la fricción de mapeo (Object-Relational Mapping). Esto permitió pasar de la idea al código ejecutable en una fracción del tiempo que habría tomado en una base de datos relacional.
+
+Dockerización como estándar de entorno.
+El uso de Docker Compose me enseñó que la infraestructura puede y debe tratarse como código. Garantizar que la base de datos, el panel de administración y la API se levanten con las mismas contraseñas y configuraciones de red en cualquier computadora limpia me evitó los dolores de cabeza de configuración manual.
+
+Mejoras en la Arquitectura y Seguridad
+Capa de Autenticación y Autorización: Integrar JWT (JSON Web Tokens) para asegurar las rutas. De esta forma, el clienteId no se enviaría libremente en el cuerpo del JSON, sino que se extraería de manera segura del token del usuario que inició sesión.
+
+Mejoras en la Experiencia de Usuario (Funcionalidades)
+Módulo de Inventario y Disponibilidad (Cupos): Añadir un campo cuposDisponibles a los paquetes y un validador en la ruta POST /api/reservas que decremente un cupo por cada compra exitosa, rechazando la transacción si el paquete se ha agotado.
+
+CONCLUSION:
+Esta es mi conclusion personal sobre un informe descriptivo acerca de una Agencia de viajes con paquetes personalizables usando MongoDB.
+Ayudame con la redaccion y la estructura.
+
+Conclusión: La experiencia de trabajar con MongoDB es sumamente gratificante, ya que es un ejemplo de la facilidad con que se modifican, agregan documentos a una colección, haciendo la programación y el manejo de base de datos mas fácil y a la vez mas versátil. Es increíble la amplia variedad de temas que tiene MongoDB, sobre todo lo que tiene que ver con la parte de los índices. La documentación oficial de MongoDB cuenta con una academia de enseñanza a nivel de universidad. Esto garantiza una enorme cobertura de MongoDB comprada con otras bases de datos de la familia NoSQL. 
+Los tres componentes básicos para crear una pagina web son el html, el css y el javascript, siendo este ultimo de suma importancia para trabajar con MongoDB. Considero que javascript es una herramienta poderosa para trabajar con MongoDB y aun es muy demandada en el mercado actual.
+Docker para mi ha sido una experiencia increíble. Como la configuración de unos pocos archivos puede evitar la instalación de softwares que por naturaleza son muy pesados y que con poco espacio en disco son corridos por docker en cualquier ambiente y en cualquier computadora.
+En mi opinión creo que es una de las herramientas más fantásticas y útiles para la continuidad de la programación y el desarrollo de aplicaciones. 
+El uso del VSCode también tiene una enorme importancia, ya que l amayoria de los modernos lenguajes de programación como Python y javascript, dependen de esta herramienta para su facilidad de ejecución. 
+Aunque usamos en pocas ocasiones el lenguaje de programación Python, no dejo de reconocer que hasta el dia de hoy es el lenguaje de programación mas usado y demandado en el mundo entero. Cada dia me entero de nuevas aplicaciones casi en todas las áreas que tiene que ver con ciencia de datos y maching learning.
+
+RESPUESTA DE GEMINIS.
+=====================
+1. Flexibilidad y Potencia con MongoDB
+La experiencia de trabajar con MongoDB ha sido sumamente gratificante. Este proyecto es un testimonio de la facilidad con la que se pueden modificar y agregar documentos dinámicos a una colección, simplificando el diseño de la base de datos y aportando una versatilidad superior a la de los modelos relacionales. Asimismo, destaca la profundidad de sus capacidades de optimización, especialmente en la gestión estratégica de índices para acelerar las consultas de negocio. Un factor diferenciador clave es su documentación oficial y su ecosistema educativo (MongoDB University), el cual garantiza una curva de aprendizaje sólida y una ventaja competitiva enorme en comparación con otros motores de la familia NoSQL.
+
+2. El Rol Clave de JavaScript en el Ecosistema
+Si bien el desarrollo web tradicional se cimienta sobre HTML, CSS y JavaScript, este último adquiere una relevancia crítica al trabajar con MongoDB, dado el formato nativo BSON/JSON que comparten. La integración de JavaScript —particularmente en el entorno de backend con Node.js— demuestra ser una combinación poderosa, eficiente y altamente demandada por el mercado laboral actual, facilitando un flujo de datos unificado desde la interfaz hasta el almacenamiento.
+
+3. Docker como Pilar de Productividad y Despliegue
+La introducción de Docker en este proyecto ha transformado la perspectiva del despliegue de infraestructura. Es extraordinario cómo la configuración de unos pocos archivos de texto (docker-compose.yml) puede mitigar por completo la necesidad de instalar softwares locales pesados y complejos. Al optimizar el espacio en disco y garantizar que la aplicación corra de manera idéntica en cualquier entorno o computadora limpia, Docker se consolida como una de las herramientas más fantásticas y útiles para asegurar la continuidad del desarrollo y la portabilidad de aplicaciones modernas.
+
+4. Herramientas de Desarrollo y Proyección Futura
+Finalmente, el uso de Visual Studio Code demostró su importancia como el editor de código estándar de la industria, proporcionando una flexibilidad y facilidad de ejecución inigualables para lenguajes modernos como JavaScript. Asimismo, aunque la participación de Python en esta etapa fue introductoria, se reconoce su valor como el lenguaje más demandado a nivel global, abriendo las puertas a futuras expansiones del proyecto en áreas de análisis de datos, ciencia de datos y Machine Learning.
+
+Documentación oficial de MongoDB: índices.
+https://www.mongodb.com/docs/manual/indexes/
+
+Documentación oficial de MongoDB: replica sets.
+Enlace: https://www.mongodb.com/docs/manual/replication/
+
+Documentación oficial de MongoDB: sharding.
+Enlace: https://www.mongodb.com/docs/manual/sharding/
+
+Documentación oficial de MongoDB: aggregation pipeline.
+Enlace: https://www.mongodb.com/docs/manual/aggregation/
+

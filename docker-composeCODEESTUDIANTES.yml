@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: mbd106-taller:latest
+    container_name: mbd106-taller
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - "8888:8888"
+    stdin_open: true
+    tty: true
+    command: bash

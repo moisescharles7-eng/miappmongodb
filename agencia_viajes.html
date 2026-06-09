@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viajes Nomada — Catálogo de Paquetes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1814;
+    --ink-2: #4a4740;
+    --ink-3: #8a8880;
+    --paper: #faf8f4;
+    --paper-2: #f0ede6;
+    --paper-3: #e5e1d8;
+    --accent: #c4500a;
+    --accent-light: #f5e6da;
+    --teal: #0f6e56;
+    --teal-light: #e1f5ee;
+    --gold: #ba7517;
+    --gold-light: #faeeda;
+    --radius: 4px;
+    --radius-lg: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--paper-3);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    letter-spacing: .02em;
+    color: var(--ink);
+  }
+  .logo span { color: var(--accent); font-style: italic; }
+  .header-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .cart-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    padding: 8px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s;
+  }
+  .cart-btn:hover { background: var(--accent); }
+  #cart-count {
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    border-bottom: 1px solid var(--paper-3);
+    padding: 60px 40px 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: end;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    margin-top: 16px;
+    color: var(--ink-2);
+    max-width: 480px;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .db-badge {
+    background: var(--paper-2);
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    font-size: 12px;
+    color: var(--ink-2);
+    min-width: 200px;
+  }
+  .db-badge .db-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--teal);
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .db-badge .db-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--paper-3);
+  }
+  .db-badge .db-stat:last-child { border-bottom: none; }
+  .db-badge .db-stat strong { color: var(--ink); font-weight: 500; }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--paper-3);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 12px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-right: 4px;
+  }
+  .filter-chip {
+    border: 1px solid var(--paper-3);
+    background: var(--paper);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink-2);
+  }
+  .filter-chip:hover { border-color: var(--ink-3); color: var(--ink); }
+  .filter-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .filter-sep { width: 1px; height: 20px; background: var(--paper-3); margin: 0 4px; }
+  .sort-select {
+    margin-left: auto;
+    border: 1px solid var(--paper-3);
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 6px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  #results-count {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-left: 8px;
+  }
+
+  /* ── CATALOG GRID ── */
+  .catalog {
+    padding: 32px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 24px;
+  }
+
+  /* ── PACKAGE CARD ── */
+  .pkg-card {
+    background: white;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color .2s, transform .2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .pkg-card:hover { border-color: var(--ink-3); transform: translateY(-2px); }
+
+  .pkg-img {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    position: relative;
+    background: var(--paper-2);
+  }
+  .pkg-region-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .badge-caribe { background: var(--teal-light); color: var(--teal); }
+  .badge-europa { background: var(--gold-light); color: var(--gold); }
+  .badge-asia { background: var(--accent-light); color: var(--accent); }
+  .badge-latam { background: #e8f0fe; color: #185fa5; }
+
+  .pkg-popularity {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: white;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .pkg-body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; }
+  .pkg-dest { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 5px; }
+  .pkg-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+  .pkg-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-2);
+    color: var(--ink-2);
+  }
+  .pkg-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 16px;
+  }
+  .pkg-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .pkg-includes {
+    background: var(--paper-2);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-bottom: 16px;
+  }
+  .pkg-includes-title { font-weight: 500; color: var(--ink); margin-bottom: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .pkg-includes ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .pkg-includes li::before { content: "✓  "; color: var(--teal); }
+
+  .pkg-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--paper-3);
+  }
+  .pkg-price-label { font-size: 11px; color: var(--ink-3); }
+  .pkg-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--ink);
+  }
+  .pkg-price span { font-size: 13px; color: var(--ink-3); font-family: 'DM Sans', sans-serif; }
+
+  .pkg-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-secondary {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid var(--paper-3);
+    background: var(--paper);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: background .15s;
+  }
+  .btn-secondary:hover { background: var(--paper-2); }
+  .btn-primary {
+    flex: 2;
+    padding: 9px;
+    border: none;
+    background: var(--ink);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    color: white;
+    transition: background .15s;
+  }
+  .btn-primary:hover { background: var(--accent); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,24,20,.6);
+    z-index: 500;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--paper);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 640px;
+    overflow: hidden;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--paper-3);
+  }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; }
+  .modal-close {
+    border: 1px solid var(--paper-3);
+    background: transparent;
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink-2);
+  }
+  .modal-close:hover { background: var(--paper-2); }
+
+  .modal-body { padding: 24px; }
+  .modal-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+    font-weight: 500;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+  .modal-section-title:first-child { margin-top: 0; }
+
+  .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-item {
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all .15s;
+    background: white;
+  }
+  .option-item:hover { border-color: var(--ink-3); }
+  .option-item.selected { border-color: var(--accent); background: var(--accent-light); }
+  .option-item input { display: none; }
+  .option-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .option-price { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .option-price.included { color: var(--teal); }
+
+  .pax-row { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  .pax-label { font-size: 13px; color: var(--ink-2); flex: 1; }
+  .pax-ctrl { display: flex; align-items: center; gap: 10px; }
+  .pax-btn {
+    width: 28px; height: 28px;
+    border: 1px solid var(--paper-3);
+    background: white;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink);
+    transition: background .15s;
+  }
+  .pax-btn:hover { background: var(--paper-2); }
+  .pax-val { font-weight: 500; font-size: 15px; min-width: 20px; text-align: center; }
+
+  .total-row {
+    background: var(--paper-2);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 20px;
+  }
+  .total-label { font-size: 13px; color: var(--ink-2); }
+  .total-price { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--ink); }
+  .total-price sup { font-size: 14px; font-family: 'DM Sans', sans-serif; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--paper-3);
+    display: flex;
+    gap: 10px;
+  }
+  .modal-footer .btn-secondary { flex: 1; }
+  .modal-footer .btn-primary { flex: 3; }
+
+  /* ── MONGODB PANEL ── */
+  .mongo-panel {
+    margin: 0 40px 40px;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .mongo-header {
+    background: #001e2b;
+    color: #00ed64;
+    padding: 12px 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', 'Courier New', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mongo-header .mongo-title { color: white; font-size: 13px; }
+  .mongo-body {
+    background: #001e2b;
+    padding: 16px 20px 20px;
+    overflow-x: auto;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  pre {
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #c5c5c5;
+    white-space: pre;
+  }
+  .k { color: #85b7eb; }
+  .s { color: #00ed64; }
+  .n { color: #fac775; }
+  .b { color: #ed93b1; }
+  .c { color: #888780; }
+
+  /* ── CART SIDEBAR (inline) ── */
+  .cart-section {
+    margin: 0 40px 40px;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: none;
+  }
+  .cart-section.visible { display: block; }
+  .cart-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--paper-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+  }
+  .cart-header h3 { font-family: 'Playfair Display', serif; font-size: 16px; }
+  .cart-items { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--paper-2);
+    border-radius: var(--radius);
+    font-size: 13px;
+  }
+  .cart-item-name { font-weight: 500; }
+  .cart-item-meta { color: var(--ink-3); font-size: 12px; }
+  .cart-item-price { font-family: 'Playfair Display', serif; font-size: 15px; }
+  .cart-remove { background: none; border: none; color: var(--ink-3); cursor: pointer; font-size: 16px; padding: 0 4px; }
+  .cart-remove:hover { color: var(--accent); }
+  .cart-total { padding: 14px 20px; border-top: 1px solid var(--paper-3); display: flex; justify-content: space-between; align-items: baseline; background: white; }
+  .cart-total-label { font-size: 13px; color: var(--ink-2); }
+  .cart-total-price { font-family: 'Playfair Display', serif; font-size: 22px; }
+  .cart-checkout { display: block; margin: 0 20px 20px; padding: 12px; background: var(--accent); color: white; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; width: calc(100% - 40px); transition: background .15s; }
+  .cart-checkout:hover { background: #a33e06; }
+
+  .empty-state {
+    padding: 60px 40px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 14px;
+    display: none;
+  }
+  .empty-state.visible { display: block; }
+
+  footer {
+    border-top: 1px solid var(--paper-3);
+    padding: 24px 40px;
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Viajes <span>Nómada</span></div>
+  <div class="header-meta">Agencia de viajes personalizados</div>
+  <button class="cart-btn" onclick="toggleCart()">
+    ✈ Mi selección
+    <span id="cart-count">0</span>
+  </button>
+</header>
+
+<div class="hero">
+  <div>
+    <div class="hero-eyebrow">Catálogo 2025 · Paquetes personalizables</div>
+    <h1>Viaja a tu<br><em>manera</em></h1>
+    <p class="hero-sub">Cada paquete se adapta a tus fechas, número de viajeros y servicios preferidos. Construido sobre MongoDB Atlas.</p>
+  </div>
+  <div class="db-badge">
+    <div class="db-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f6e56" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+      MongoDB Atlas
+    </div>
+    <div class="db-stat"><span>Base de datos</span><strong>agencia_viajes</strong></div>
+    <div class="db-stat"><span>Colección</span><strong>paquetes</strong></div>
+    <div class="db-stat"><span>Documentos</span><strong id="total-docs">6</strong></div>
+    <div class="db-stat"><span>Índices</span><strong>destino, precio</strong></div>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <span class="filter-label">Región</span>
+  <button class="filter-chip active" data-filter="all">Todos</button>
+  <button class="filter-chip" data-filter="caribe">Caribe</button>
+  <button class="filter-chip" data-filter="europa">Europa</button>
+  <button class="filter-chip" data-filter="asia">Asia</button>
+  <button class="filter-chip" data-filter="latam">Latinoamérica</button>
+  <div class="filter-sep"></div>
+  <button class="filter-chip" data-filter="presupuesto" data-max="1500">Hasta $1,500</button>
+  <button class="filter-chip" data-filter="playa">🏖 Playa</button>
+  <button class="filter-chip" data-filter="cultura">🏛 Cultura</button>
+  <select class="sort-select" id="sort-select" onchange="renderCatalog()">
+    <option value="default">Ordenar: Destacados</option>
+    <option value="price-asc">Precio: menor a mayor</option>
+    <option value="price-desc">Precio: mayor a menor</option>
+    <option value="duration">Duración</option>
+  </select>
+  <span id="results-count"></span>
+</div>
+
+<div class="catalog" id="catalog"></div>
+<div class="empty-state" id="empty-state">No se encontraron paquetes con los filtros seleccionados.</div>
+
+<div class="cart-section" id="cart-section">
+  <div class="cart-header">
+    <h3>Mi selección de viajes</h3>
+    <button class="btn-secondary" style="padding:6px 12px;font-size:12px" onclick="toggleCart()">Ocultar</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-total">
+    <span class="cart-total-label">Total estimado</span>
+    <span class="cart-total-price" id="cart-total">$0</span>
+  </div>
+  <button class="cart-checkout" onclick="alert('¡Reserva confirmada! Un agente se comunicará contigo en 24h.')">Solicitar reserva ✈</button>
+</div>
+
+<!-- MongoDB document viewer -->
+<div class="mongo-panel">
+  <div class="mongo-header">
+    <span class="mongo-title">Estructura del documento MongoDB</span>
+    <span>db.paquetes.findOne({ _id: ObjectId("...") })</span>
+  </div>
+  <div class="mongo-body">
+    <pre id="mongo-doc"></pre>
+  </div>
+</div>
+
+<footer>
+  <span>Viajes Nómada · Catálogo generado desde MongoDB Atlas</span>
+  <span>Los precios son por persona en base doble · Sujeto a disponibilidad</span>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div id="modal-dest" style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:4px"></div>
+        <div class="modal-title" id="modal-name"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-title">Tipo de alojamiento</div>
+      <div class="option-grid" id="modal-hotels"></div>
+
+      <div class="modal-section-title">Actividades incluidas</div>
+      <div id="modal-activities"></div>
+
+      <div class="modal-section-title">Traslados</div>
+      <div class="option-grid" id="modal-transfers"></div>
+
+      <div class="modal-section-title">Viajeros</div>
+      <div style="display:flex;flex-direction:column;gap:10px" id="modal-pax">
+        <div class="pax-row">
+          <span class="pax-label">Adultos</span>
+          <div class="pax-ctrl">
+            <button class="pax-btn" onclick="changePax('adults', -1)">−</button>
+            <span class="pax-val" id="pax-adults">2</span>
+            <button class="pax-btn" onclick="changePax('adults', 1)">+</button>
+          </div>
+        </div>
+        <div class="pax-row">
+          <span class="pax-label">Niños (2–11 años)</span>
+          <div class="pax-ctrl">
+            <button class="pax-btn" onclick="changePax('children', -1)">−</button>
+            <span class="pax-val" id="pax-children">0</span>
+            <button class="pax-btn" onclick="changePax('children', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="total-row">
+        <div>
+          <div class="total-label">Total del paquete personalizado</div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:2px" id="modal-total-desc"></div>
+        </div>
+        <div class="total-price"><sup>$</sup><span id="modal-total">0</span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="addToCart()">Agregar a mi selección →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const packages = [
+  {
+    _id: "pkg_001",
+    nombre: "Riviera Maya Clásico",
+    destino: "Cancún, México",
+    region: "caribe",
+    tipo: ["playa"],
+    emoji: "🌴",
+    dias: 7,
+    precio_base: 890,
+    precio_nino: 445,
+    popularidad: 4.9,
+    ventas: 312,
+    descripcion: "Sol, cenotes y cultura maya en la Riviera más famosa del Caribe.",
+    incluye: ["Vuelo redondo", "Hotel todo incluido", "Tour a Chichén Itzá"],
+    opciones_hotel: [
+      { id: "estandar", nombre: "Estándar 3★", precio_extra: 0 },
+      { id: "premium", nombre: "Premium 4★", precio_extra: 180 },
+      { id: "lujo", nombre: "Lujo 5★", precio_extra: 420 }
+    ],
+    traslados: [
+      { id: "sin", nombre: "Sin traslados", precio_extra: 0 },
+      { id: "aeropuerto", nombre: "Aeropuerto ↔ Hotel", precio_extra: 45 }
+    ],
+    actividades: ["Tour cenotes incluido", "Clase de buceo +$60", "Cena romántica +$90"]
+  },
+  {
+    _id: "pkg_002",
+    nombre: "Escapada a Roma",
+    destino: "Roma, Italia",
+    region: "europa",
+    tipo: ["cultura"],
+    emoji: "🏛",
+    dias: 6,
+    precio_base: 1290,
+    precio_nino: 700,
+    popularidad: 4.7,
+    ventas: 198,
+    descripcion: "Historia milenaria, gastronomía y arte en el corazón de Europa.",
+    incluye: ["Vuelo redondo", "Hotel en centro histórico", "City pass museos"],
+    opciones_hotel: [
+      { id: "boutique", nombre: "Hotel boutique 3★", precio_extra: 0 },
+      { id: "grand", nombre: "Grand hotel 4★", precio_extra: 220 },
+      { id: "palazzo", nombre: "Palazzo 5★", precio_extra: 580 }
+    ],
+    traslados: [
+      { id: "sin", nombre: "Sin traslados", precio_extra: 0 },
+      { id: "privado", nombre: "Transfer privado", precio_extra: 70 }
+    ],
+    actividades: ["Coliseo sin cola incluido", "Tour Vaticano +$45", "Clase de cocina +$80"]
+  },
+  {
+    _id: "pkg_003",
+    nombre: "Bali Espiritual",
+    destino: "Bali, Indonesia",
+    region: "asia",
+    tipo: ["playa", "cultura"],
+    emoji: "🌺",
+    dias: 10,
+    precio_base: 1150,
+    precio_nino: 575,
+    popularidad: 4.8,
+    ventas: 245,
+    descripcion: "Templos, arrozales y playas paradisíacas en la Isla de los Dioses.",
+    incluye: ["Vuelo redondo", "Villa con piscina privada", "Desayuno diario"],
+    opciones_hotel: [
+      { id: "guesthouse", nombre: "Guesthouse local", precio_extra: 0 },
+      { id: "resort", nombre: "Resort 4★", precio_extra: 260 },
+      { id: "villa", nombre: "Villa privada 5★", precio_extra: 590 }
+    ],
+    traslados: [
+      { id: "sin", nombre: "Sin traslados", precio_extra: 0 },
+      { id: "conductor", nombre: "Conductor privado 3 días", precio_extra: 95 }
+    ],
+    actividades: ["Ceremonia del amanecer incluida", "Surf en Kuta +$55", "Retiro de yoga +$70"]
+  },
+  {
+    _id: "pkg_004",
+    nombre: "Cartagena de Indias",
+    destino: "Cartagena, Colombia",
+    region: "latam",
+    tipo: ["playa", "cultura"],
+    emoji: "🦜",
+    dias: 5,
+    precio_base: 720,
+    precio_nino: 360,
+    popularidad: 4.6,
+    ventas: 167,
+    descripcion: "La ciudad amurallada más hermosa del Caribe colombiano.",
+    incluye: ["Vuelo redondo", "Hotel en ciudad amurallada", "Tour islas del Rosario"],
+    opciones_hotel: [
+      { id: "colonial", nombre: "Posada colonial 3★", precio_extra: 0 },
+      { id: "boutique", nombre: "Hotel boutique 4★", precio_extra: 160 },
+      { id: "palacio", nombre: "Palacio colonial 5★", precio_extra: 380 }
+    ],
+    traslados: [
+      { id: "sin", nombre: "Sin traslados", precio_extra: 0 },
+      { id: "lancha", nombre: "Lancha privada islas", precio_extra: 55 }
+    ],
+    actividades: ["Tour amurallado incluido", "Chiva nocturna +$35", "Snorkel islas +$50"]
+  },
+  {
+    _id: "pkg_005",
+    nombre: "Tokio Moderno",
+    destino: "Tokio, Japón",
+    region: "asia",
+    tipo: ["cultura"],
+    emoji: "⛩",
+    dias: 9,
+    precio_base: 1680,
+    precio_nino: 840,
+    popularidad: 4.9,
+    ventas: 289,
+    descripcion: "La metrópolis del futuro entre tradición samurái y neón cyberpunk.",
+    incluye: ["Vuelo redondo", "Hotel en Shinjuku", "Suica card ilimitada"],
+    opciones_hotel: [
+      { id: "capsule", nombre: "Cápsula premium", precio_extra: 0 },
+      { id: "business", nombre: "Business hotel 4★", precio_extra: 300 },
+      { id: "ryokan", nombre: "Ryokan de lujo", precio_extra: 750 }
+    ],
+    traslados: [
+      { id: "sin", nombre: "Sin traslados", precio_extra: 0 },
+      { id: "limousine", nombre: "Limousine bus", precio_extra: 60 }
+    ],
+    actividades: ["Mt. Fuji incluido", "Clase de sushi +$65", "Noche en kabukicho +$40"]
+  },
+  {
+    _id: "pkg_006",
+    nombre: "Punta Cana All Inclusive",
+    destino: "Punta Cana, R. Dominicana",
+    region: "caribe",
+    tipo: ["playa"],
+    emoji: "🐚",
+    dias: 7,
+    precio_base: 980,
+    precio_nino: 490,
+    popularidad: 4.5,
+    ventas: 421,
+    descripcion: "Las playas más blancas del Caribe con servicio todo incluido de primera.",
+    incluye: ["Vuelo redondo", "Resort todo incluido 5★", "Bebidas ilimitadas"],
+    opciones_hotel: [
+      { id: "familiar", nombre: "Habitación familiar", precio_extra: 0 },
+      { id: "junior", nombre: "Junior suite", precio_extra: 210 },
+      { id: "presidential", nombre: "Suite presidencial", precio_extra: 650 }
+    ],
+    traslados: [
+      { id: "sin", nombre: "Sin traslados", precio_extra: 0 },
+      { id: "vip", nombre: "Transfer VIP", precio_extra: 50 }
+    ],
+    actividades: ["Deportes acuáticos incluidos", "Excursión isla Saona +$75", "Cena show +$45"]
+  }
+];
+
+let activeFilters = new Set(['all']);
+let cart = [];
+let currentPkg = null;
+let pax = { adults: 2, children: 0 };
+let selectedHotel = null;
+let selectedTransfer = null;
+
+function renderCatalog() {
+  const sort = document.getElementById('sort-select').value;
+  let filtered = packages.filter(p => {
+    if (activeFilters.has('all')) return true;
+    if (activeFilters.has('presupuesto') && p.precio_base > 1500) return false;
+    let regionMatch = [...activeFilters].some(f => ['caribe','europa','asia','latam'].includes(f)) ?
+      [...activeFilters].some(f => f === p.region) : true;
+    let tipoMatch = [...activeFilters].some(f => ['playa','cultura'].includes(f)) ?
+      [...activeFilters].some(f => p.tipo.includes(f)) : true;
+    let regionFilters = [...activeFilters].filter(f => ['caribe','europa','asia','latam'].includes(f));
+    let tipoFilters = [...activeFilters].filter(f => ['playa','cultura'].includes(f));
+    if (regionFilters.length && !regionFilters.includes(p.region)) return false;
+    if (tipoFilters.length && !tipoFilters.some(f => p.tipo.includes(f))) return false;
+    if (activeFilters.has('presupuesto') && p.precio_base > 1500) return false;
+    return true;
+  });
+
+  if (sort === 'price-asc') filtered.sort((a,b) => a.precio_base - b.precio_base);
+  else if (sort === 'price-desc') filtered.sort((a,b) => b.precio_base - a.precio_base);
+  else if (sort === 'duration') filtered.sort((a,b) => b.dias - a.dias);
+
+  const catalog = document.getElementById('catalog');
+  const empty = document.getElementById('empty-state');
+  document.getElementById('results-count').textContent = `${filtered.length} paquete${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    catalog.innerHTML = '';
+    empty.classList.add('visible');
+    return;
+  }
+  empty.classList.remove('visible');
+
+  catalog.innerHTML = filtered.map(p => `
+    <div class="pkg-card">
+      <div class="pkg-img">
+        <span style="font-size:54px">${p.emoji}</span>
+        <span class="pkg-region-badge badge-${p.region}">${p.region.charAt(0).toUpperCase()+p.region.slice(1)}</span>
+        <span class="pkg-popularity">★ ${p.popularidad}</span>
+      </div>
+      <div class="pkg-body">
+        <div class="pkg-dest">${p.destino}</div>
+        <div class="pkg-name">${p.nombre}</div>
+        <div class="pkg-tags">
+          ${p.tipo.map(t => `<span class="tag">${t}</span>`).join('')}
+          <span class="tag">${p.dias} días</span>
+        </div>
+        <div class="pkg-meta">
+          <span>✈ Vuelo incluido</span>
+          <span>👥 ${p.ventas} reservas</span>
+        </div>
+        <div class="pkg-includes">
+          <div class="pkg-includes-title">Incluye en el paquete base</div>
+          <ul>${p.incluye.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="pkg-price-row">
+          <div>
+            <div class="pkg-price-label">Desde (por persona)</div>
+            <div class="pkg-price">$${p.precio_base.toLocaleString()} <span>USD</span></div>
+          </div>
+        </div>
+        <div class="pkg-actions">
+          <button class="btn-secondary" onclick="showMongo('${p._id}')">{ } Ver doc</button>
+          <button class="btn-primary" onclick="openModal('${p._id}')">Personalizar →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.querySelectorAll('.filter-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    if (f === 'all') {
+      activeFilters = new Set(['all']);
+      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    } else {
+      activeFilters.delete('all');
+      document.querySelector('[data-filter="all"]').classList.remove('active');
+      if (activeFilters.has(f)) {
+        activeFilters.delete(f);
+        btn.classList.remove('active');
+        if (activeFilters.size === 0) {
+          activeFilters.add('all');
+          document.querySelector('[data-filter="all"]').classList.add('active');
+        }
+      } else {
+        activeFilters.add(f);
+        btn.classList.add('active');
+      }
+    }
+    renderCatalog();
+  });
+});
+
+function openModal(id) {
+  currentPkg = packages.find(p => p._id === id);
+  pax = { adults: 2, children: 0 };
+  selectedHotel = currentPkg.opciones_hotel[0].id;
+  selectedTransfer = currentPkg.traslados[0].id;
+
+  document.getElementById('modal-dest').textContent = currentPkg.destino;
+  document.getElementById('modal-name').textContent = currentPkg.nombre;
+  document.getElementById('pax-adults').textContent = 2;
+  document.getElementById('pax-children').textContent = 0;
+
+  document.getElementById('modal-hotels').innerHTML = currentPkg.opciones_hotel.map(h => `
+    <label class="option-item ${h.id === selectedHotel ? 'selected' : ''}" onclick="selectOption('hotel','${h.id}',this)">
+      <div class="option-name">${h.nombre}</div>
+      <div class="option-price ${h.precio_extra === 0 ? 'included' : ''}">${h.precio_extra === 0 ? '✓ Incluido' : '+$' + h.precio_extra + ' /persona'}</div>
+    </label>
+  `).join('');
+
+  document.getElementById('modal-activities').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${currentPkg.actividades.map(a => `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:white;border:1px solid var(--paper-3);border-radius:var(--radius);font-size:13px;color:var(--ink-2)">
+          <span style="color:var(--teal)">✓</span> ${a}
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('modal-transfers').innerHTML = currentPkg.traslados.map(t => `
+    <label class="option-item ${t.id === selectedTransfer ? 'selected' : ''}" onclick="selectOption('transfer','${t.id}',this)">
+      <div class="option-name">${t.nombre}</div>
+      <div class="option-price ${t.precio_extra === 0 ? 'included' : ''}">${t.precio_extra === 0 ? '—' : '+$' + t.precio_extra + ' /grupo'}</div>
+    </label>
+  `).join('');
+
+  updateTotal();
+  document.getElementById('modal').classList.add('open');
+}
+
+function selectOption(type, id, el) {
+  if (type === 'hotel') {
+    selectedHotel = id;
+    document.querySelectorAll('#modal-hotels .option-item').forEach(e => e.classList.remove('selected'));
+  } else {
+    selectedTransfer = id;
+    document.querySelectorAll('#modal-transfers .option-item').forEach(e => e.classList.remove('selected'));
+  }
+  el.classList.add('selected');
+  updateTotal();
+}
+
+function changePax(type, delta) {
+  pax[type] = Math.max(0, pax[type] + delta);
+  if (type === 'adults') pax.adults = Math.max(1, pax.adults);
+  document.getElementById('pax-' + type).textContent = pax[type];
+  updateTotal();
+}
+
+function updateTotal() {
+  if (!currentPkg) return;
+  const hotel = currentPkg.opciones_hotel.find(h => h.id === selectedHotel);
+  const transfer = currentPkg.traslados.find(t => t.id === selectedTransfer);
+  const baseAdult = currentPkg.precio_base + (hotel ? hotel.precio_extra : 0);
+  const total = (baseAdult * pax.adults) +
+                (currentPkg.precio_nino * pax.children) +
+                (transfer ? transfer.precio_extra : 0);
+  document.getElementById('modal-total').textContent = total.toLocaleString();
+  document.getElementById('modal-total-desc').textContent =
+    `${pax.adults} adulto${pax.adults !== 1 ? 's' : ''}${pax.children > 0 ? ' · ' + pax.children + ' niño' + (pax.children !== 1 ? 's' : '') : ''} · ${currentPkg.dias} días`;
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+function addToCart() {
+  if (!currentPkg) return;
+  const hotel = currentPkg.opciones_hotel.find(h => h.id === selectedHotel);
+  const transfer = currentPkg.traslados.find(t => t.id === selectedTransfer);
+  const baseAdult = currentPkg.precio_base + (hotel ? hotel.precio_extra : 0);
+  const total = (baseAdult * pax.adults) +
+                (currentPkg.precio_nino * pax.children) +
+                (transfer ? transfer.precio_extra : 0);
+
+  cart.push({
+    id: Date.now(),
+    pkg: currentPkg,
+    hotel: hotel.nombre,
+    transfer: transfer.nombre,
+    pax: {...pax},
+    total
+  });
+
+  closeModal();
+  renderCart();
+}
+
+function renderCart() {
+  document.getElementById('cart-count').textContent = cart.length;
+  const section = document.getElementById('cart-section');
+  const items = document.getElementById('cart-items');
+
+  if (cart.length === 0) {
+    section.classList.remove('visible');
+    return;
+  }
+  section.classList.add('visible');
+
+  items.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div>
+        <div class="cart-item-name">${item.pkg.emoji} ${item.pkg.nombre}</div>
+        <div class="cart-item-meta">${item.hotel} · ${item.pax.adults} adulto${item.pax.adults !== 1 ? 's' : ''}${item.pax.children > 0 ? ' · ' + item.pax.children + ' niño' + (item.pax.children !== 1 ? 's' : '') : ''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="cart-item-price">$${item.total.toLocaleString()}</span>
+        <button class="cart-remove" onclick="removeFromCart(${item.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  const total = cart.reduce((s, i) => s + i.total, 0);
+  document.getElementById('cart-total').textContent = '$' + total.toLocaleString();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  renderCart();
+}
+
+function toggleCart() {
+  const section = document.getElementById('cart-section');
+  if (cart.length === 0) {
+    alert('Tu selección está vacía. Personaliza y agrega un paquete primero.');
+    return;
+  }
+  section.classList.toggle('visible');
+  if (section.classList.contains('visible')) {
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function showMongo(id) {
+  const p = packages.find(pkg => pkg._id === id);
+  const doc = `<span class="c">// db.paquetes.findOne({ _id: "${p._id}" })</span>
+
+{
+  <span class="k">"_id"</span>: ObjectId(<span class="s">"${p._id}"</span>),
+  <span class="k">"nombre"</span>: <span class="s">"${p.nombre}"</span>,
+  <span class="k">"destino"</span>: <span class="s">"${p.destino}"</span>,
+  <span class="k">"region"</span>: <span class="s">"${p.region}"</span>,
+  <span class="k">"tipo"</span>: [${p.tipo.map(t => `<span class="s">"${t}"</span>`).join(', ')}],
+  <span class="k">"dias"</span>: <span class="n">${p.dias}</span>,
+  <span class="k">"precio_base"</span>: <span class="n">${p.precio_base}</span>,
+  <span class="k">"precio_nino"</span>: <span class="n">${p.precio_nino}</span>,
+  <span class="k">"popularidad"</span>: <span class="n">${p.popularidad}</span>,
+  <span class="k">"ventas"</span>: <span class="n">${p.ventas}</span>,
+  <span class="k">"incluye"</span>: [
+    ${p.incluye.map(i => `<span class="s">"${i}"</span>`).join(',\n    ')}
+  ],
+  <span class="k">"opciones_hotel"</span>: [
+    ${p.opciones_hotel.map(h => `{
+      <span class="k">"id"</span>: <span class="s">"${h.id}"</span>,
+      <span class="k">"nombre"</span>: <span class="s">"${h.nombre}"</span>,
+      <span class="k">"precio_extra"</span>: <span class="n">${h.precio_extra}</span>
+    }`).join(',\n    ')}
+  ],
+  <span class="k">"traslados"</span>: [
+    ${p.traslados.map(t => `{
+      <span class="k">"id"</span>: <span class="s">"${t.id}"</span>,
+      <span class="k">"nombre"</span>: <span class="s">"${t.nombre}"</span>,
+      <span class="k">"precio_extra"</span>: <span class="n">${t.precio_extra}</span>
+    }`).join(',\n    ')}
+  ],
+  <span class="k">"actividades"</span>: [
+    ${p.actividades.map(a => `<span class="s">"${a}"</span>`).join(',\n    ')}
+  ]
+}`;
+  document.getElementById('mongo-doc').innerHTML = doc;
+  document.querySelector('.mongo-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+renderCatalog();
+showMongo('pkg_001');
+</script>
+</body>
+</html>

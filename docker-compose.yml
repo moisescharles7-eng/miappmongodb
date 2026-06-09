@@ -1,0 +1,49 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: viajes_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    # CORRECCIÓN 1: Las credenciales de la BD se definen AQUÍ en el motor de Mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: supersecretpassword
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  api:
+    build: .
+    container_name: viajes_api
+    ports:
+      - "3000:3000"
+    # CORRECCIÓN 2: Descomentamos la URI de conexión agregando las credenciales necesarias
+    environment:
+      MONGO_URI: mongodb://admin:supersecretpassword@mongodb:27017/agencia_viajes?authSource=admin
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express-uapa
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    # ¡Aquí tus credenciales estaban perfectas! Ahora que Mongo sí las tiene, coincidirán.
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: supersecretpassword
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_BASICAUTH_USERNAME: admin        # Usuario para entrar a la página web
+      ME_CONFIG_BASICAUTH_PASSWORD: expresspassword # Contraseña para entrar a la página web
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
